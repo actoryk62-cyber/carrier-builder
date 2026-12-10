@@ -249,28 +249,28 @@
       const MODELS = {
         벌컨: {
           en: "VULCAN", type: "zip", use: "일상·쇼핑 여행용 지퍼형",
-          tag: "세로 플루트 쉘 · 확장 지퍼 · 오렌지 그립 커버 · 3단 트롤리 · 사이드 TSA",
+          tag: "세로 플루트 쉘 · 확장 지퍼 · 오렌지 그립 커버 · 3단 트롤리 · 사이드 TSA · 뒷면 컵홀더 패널",
           colors: { "문스톤 실버": [18, 20, 24, 26, 28], "토파즈 블랙": [18, 20, 24, 26, 28], "펄 그레이": [20, 28], "페리도트 레몬": [20, 24, 26, 28], "가넷 그린": [20, 24, 26, 28] },
           dims: { 18: [42, 47, 24.5], 20: [35, 55, 25], 24: [42, 67, 28], 26: [47, 72, 29], 28: [49, 74.5, 30.5] },
           parts: "쉘 2 · 지퍼 띠 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
         톨디: {
           en: "TOLDI", type: "frame", use: "가족·장기 여행 금고형",
-          tag: "둥근 세로 리브 · 리벳 알루미늄 프레임 · 삼각 코너 가드 · 사이드 TSA 2개 · 4단 트롤리",
+          tag: "둥근 세로 리브 (옆면까지) · 리벳 알루미늄 프레임 · 삼각 코너 가드 · 사이드 TSA 2개 (30·32인치 3중 잠금) · 4단 트롤리",
           colors: { "토파즈 블랙": [20, 26, 32], "오팔 화이트": [20, 32], "문스톤 실버": [20, 26, 30, 32], "펄 그레이": [20, 26, 30], "다크 에메랄드": [20, 26] },
           dims: { 20: [35, 57.5, 25], 26: [41, 67.5, 33], 30: [42.5, 76, 36.5], 32: [43.5, 81, 37.5] },
           parts: "쉘 2 · 프레임 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
         파비스: {
           en: "PAVISE", type: "frame", use: "각지고 묵직한 프레임형",
-          tag: "굵고 깊은 세로 플루트 · 리벳 프레임 · 플랫 TSA 2개 · 옆면 명판 · 블록 패턴 옆면",
+          tag: "굵고 깊은 세로 플루트 · 리벳 프레임 · 플랫 TSA 2개 · 앞면 3D 명판 · 옆면 가로 막대 격자 · 3단 트롤리",
           colors: { "문스톤 실버": [20, 24, 28], "펄 그레이": [20, 24], "토파즈 블랙": [20, 24, 28], "페리도트 레몬": [20, 24, 28] },
           dims: { 20: [36, 55.5, 24.5], 24: [42.5, 65, 25], 28: [48, 74.5, 28.5] },
           parts: "쉘 2 · 프레임 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
         타프: {
           en: "TOPF", type: "top", use: "파일럿·승무원 탑오픈 기내용",
-          tag: "위로 열리는 뚜껑 · 2줄 리벳 알루미늄 띠 · 앞면 TSA 래치 2개 · 블록 리브 · 3단 트롤리",
+          tag: "위로 열리는 뚜껑 · 2줄 리벳 알루미늄 띠 · 앞면 TSA 래치 2개 · 블록 리브 · 2단 높이조절 트롤리",
           colors: { "문스톤 실버": [20], "펄 그레이": [20], "페리도트 레몬": [20], "블랙 라벨": [20] },
           dims: { 20: [49, 41, 27.5] },
           parts: "바디·뚜껑 · 알루미늄 띠 · 코너 가드 2 · 바퀴 4 · 핸들 2 · 래치 2 · 배지",
@@ -414,22 +414,30 @@
       const logoWord = new Image(); logoWord.src = "img/logo_word.png";
       const logoMark = new Image(); logoMark.src = "img/logo_mark.png";
       // 명판 텍스처: 은색 판 위에 세로로 돌린 워드마크
-      let plateTex = null;
-      function makePlateTex() {
+      let plateTex = null, plateTexDark = null;
+      // 검정 명판용 흰색 워드마크 (투명 배경 PNG의 글자만 흰색으로 채움)
+      function whiteLogo() {
+        const oc = document.createElement("canvas"); oc.width = logoWord.naturalWidth; oc.height = logoWord.naturalHeight;
+        const og = oc.getContext("2d"); og.drawImage(logoWord, 0, 0);
+        og.globalCompositeOperation = "source-in"; og.fillStyle = "#e9eaec"; og.fillRect(0, 0, oc.width, oc.height);
+        return oc;
+      }
+      function makePlateTex(dark = false) {
         const c = document.createElement("canvas"); c.width = 128; c.height = 640;
         const g = c.getContext("2d");
         const lg = g.createLinearGradient(0, 0, 128, 0);
-        lg.addColorStop(0, "#b9bdc3"); lg.addColorStop(0.5, "#e4e7ea"); lg.addColorStop(1, "#aeb3b9");
+        if (dark) { lg.addColorStop(0, "#2a2c31"); lg.addColorStop(0.5, "#4b4e54"); lg.addColorStop(1, "#26282d"); }
+        else { lg.addColorStop(0, "#b9bdc3"); lg.addColorStop(0.5, "#e4e7ea"); lg.addColorStop(1, "#aeb3b9"); }
         g.fillStyle = lg; g.fillRect(0, 0, 128, 640);
         if (logoWord.complete && logoWord.naturalWidth) {
           g.save(); g.translate(64, 320); g.rotate(-Math.PI / 2);
           const lw = 440, lh = (lw * logoWord.naturalHeight) / logoWord.naturalWidth;
-          g.globalAlpha = 0.85; g.drawImage(logoWord, -lw / 2, -lh / 2, lw, lh); g.restore();
+          g.globalAlpha = 0.85; g.drawImage(dark ? whiteLogo() : logoWord, -lw / 2, -lh / 2, lw, lh); g.restore();
         }
-        [40, 600].forEach((y) => { g.fillStyle = "#777b80"; g.beginPath(); g.arc(64, y, 6, 0, Math.PI * 2); g.fill(); });
+        [40, 600].forEach((y) => { g.fillStyle = dark ? "#8a8e94" : "#777b80"; g.beginPath(); g.arc(64, y, 6, 0, Math.PI * 2); g.fill(); });
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
       }
-      logoWord.onload = () => { plateTex = makePlateTex(); plateMats.forEach((m) => { m.map = plateTex; m.needsUpdate = true; }); };
+      logoWord.onload = () => { plateTex = makePlateTex(false); plateTexDark = makePlateTex(true); plateMats.forEach(([m, dark]) => { m.map = dark ? plateTexDark : plateTex; m.needsUpdate = true; }); };
       const plateMats = [];
       // 오렌지 그립 커버 텍스처 (검정 "Stark sein" 글자)
       const orangeTex = (() => {
@@ -452,6 +460,7 @@
         plastic: (hex) => { const k = "p" + hex; if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color: hex, metalness: 0.08, roughness: 0.5 })); return matCache.get(k); },
         alu: () => { if (!matCache.has("alu")) matCache.set("alu", new THREE.MeshStandardMaterial({ color: 0xd4d8dc, metalness: 1, roughness: 0.24, envMapIntensity: 1.35 })); return matCache.get("alu"); },
         aluDark: () => { if (!matCache.has("ad")) matCache.set("ad", new THREE.MeshStandardMaterial({ color: 0x8f949b, metalness: 1, roughness: 0.34 })); return matCache.get("ad"); },
+        metalOf: (hex) => { const k = "mo" + hex; if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).lerp(new THREE.Color(0x24262a), 0.4), metalness: 1, roughness: 0.3, envMapIntensity: 1.2 })); return matCache.get(k); },
         black: () => { if (!matCache.has("bk")) matCache.set("bk", new THREE.MeshStandardMaterial({ color: 0x1a1b1e, metalness: 0.25, roughness: 0.5 })); return matCache.get("bk"); },
         rubber: () => { if (!matCache.has("rb")) matCache.set("rb", new THREE.MeshStandardMaterial({ color: 0x121316, metalness: 0, roughness: 0.85 })); return matCache.get("rb"); },
         zipper: () => { if (!matCache.has("zp")) matCache.set("zp", new THREE.MeshStandardMaterial({ color: 0x2a2c31, metalness: 0.3, roughness: 0.62 })); return matCache.get("zp"); },
@@ -461,7 +470,7 @@
         orange: () => { if (!matCache.has("or")) matCache.set("or", new THREE.MeshStandardMaterial({ map: orangeTex, color: 0xffffff, metalness: 0, roughness: 0.55 })); return matCache.get("or"); },
         red: () => { if (!matCache.has("rd")) matCache.set("rd", new THREE.MeshStandardMaterial({ color: 0xd12b2b, metalness: 0.2, roughness: 0.4 })); return matCache.get("rd"); },
         gold: () => { if (!matCache.has("gd")) matCache.set("gd", new THREE.MeshStandardMaterial({ color: 0xd9a85c, metalness: 1, roughness: 0.28 })); return matCache.get("gd"); },
-        plate: () => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, map: plateTex }); plateMats.push(m); return m; },
+        plate: (dark = false) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, map: dark ? plateTexDark : plateTex }); plateMats.push([m, dark]); return m; },
       };
       function rbox(w, h, d, r, seg = 4) { return new RoundedBoxGeometry(w, h, d, seg, Math.max(0.05, Math.min(r, w / 2, h / 2, d / 2))); }
       function mesh(geo, mat, x = 0, y = 0, z = 0) {
@@ -499,9 +508,9 @@
         return pts;
       }
       // TSA 래치 (프레임형): 판 + 레버 + 다이얼창 + 빨간 TSA 마크. dir = 바깥쪽 축 ('x' 오른쪽 옆면, 'z' 앞면)
-      function latch(dir) {
+      function latch(dir, mat = MAT.alu()) {
         const g = new THREE.Group();
-        const plate = mesh(rbox(0.9, 5.0, 6.4, 0.5, 2), MAT.alu(), 0.45, 0, 0);
+        const plate = mesh(rbox(0.9, 5.0, 6.4, 0.5, 2), mat, 0.45, 0, 0);
         const lever = mesh(rbox(0.7, 3.0, 4.2, 0.45, 2), MAT.aluDark(), 1.15, 0.3, 0);
         const win = mesh(rbox(0.25, 1.1, 1.9, 0.1, 1), MAT.black(), 1.55, -0.3, 0.6);
         const tsa = mesh(rbox(0.2, 0.7, 0.7, 0.05, 1), MAT.red(), 1.6, -0.3, -1.0);
@@ -625,7 +634,10 @@
         const R = V ? 4.6 : P ? 3.2 : st.size >= 30 ? 2.6 : 3.0;
         const ribMat = MAT.shell(col.hex, col.metal, null);
         const plastic = MAT.plastic(col.hex);
-        const cornerMat = frame && col.fam === "black" ? MAT.black() : MAT.alu();
+        // 프레임·코너 가드 색: 토파즈 블랙·펄 그레이·다크 에메랄드는 바디색 계열의 어두운 금속, 나머지는 은색 (공식몰 사진 기준)
+        const frameMat = frame && (col.fam === "black" || col.fam === "gray" || col.fam === "green") ? MAT.metalOf(col.hex) : MAT.alu();
+        const cornerMat = frameMat;
+        const latchMat = frame && (col.fam === "black" || (P && col.fam === "gray")) ? frameMat : MAT.alu(); // 래치 판: 블랙(둘 다)·파비스 그레이만 어둡게
         const spec = V ? { pitch: 2.5, w: 1.35, h: 0.5, top: 0.14, bot: 0.06, r: 0.45 } : P ? { pitch: 3.1, w: 1.9, h: 0.75, top: 0.13, bot: 0.05, r: 0.5 } : { pitch: 4.3, w: 2.5, h: 0.65, top: 0.12, bot: 0.06, r: 1.2 };
         const ribH = Hs * (1 - spec.top - spec.bot), ribY = y0 + Hs * spec.bot + ribH / 2 - yc; // 부품 좌표(쉘 중심 기준)
         const nRib = Math.max(5, Math.floor((W - 2 * R - 1) / spec.pitch));
@@ -641,9 +653,11 @@
           for (let i = 0; i < n; i++) list.push([d, h, spec.w, xSign * (W / 2 + d / 2 - 0.8), y, z0 + s + i * spec.pitch, spec.r]);
           return list;
         };
-        const blocks = (xSign, z0, z1) => { // 톨디·파비스 옆면 직사각 블록 2줄
-          const list = [], bw = 2.2, pitch = 3.6, n = Math.max(2, Math.floor((z1 - z0) / pitch)), s = (z1 - z0 - (n - 1) * pitch) / 2;
-          [-0.24, 0.24].forEach((fy) => { for (let i = 0; i < n; i++) list.push([1.2, Hs * 0.36, bw, xSign * (W / 2 + 0.6 - 0.75), fy * Hs, z0 + s + i * pitch, 0.4]); });
+        const blocks = (xSign, z0, z1) => { // 파비스 옆면: 짧은 가로 막대 격자 (넓은 쪽 2열 · 좁은 쪽 1열, 공식몰 사진 기준)
+          const list = [], len = z1 - z0, cols = len >= 8.2 ? 2 : 1, gz = 1.0, bw = Math.min(4.4, (len - (cols - 1) * gz) / cols);
+          const capS = Math.max(3.6, Math.min(6.4, Hs * 0.08)), rows = Math.max(5, Math.min(8, Math.round(Hs / 9.5)));
+          const yTop = Hs / 2 - capS - 1.8, step = (2 * yTop) / (rows - 1), zStart = z0 + (len - (cols * bw + (cols - 1) * gz)) / 2;
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) list.push([1.6, 1.6, bw, xSign * (W / 2 + 0.8 - 0.9), -yTop + r * step, zStart + c * (bw + gz) + bw / 2, 0.5]);
           return list;
         };
 
@@ -653,12 +667,17 @@
           const zb = -Db / 2;
           let list = faceRibs(zb, -1, ribH, ribY);
           if (V) list = list.concat(sideRibs(-1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY), sideRibs(1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY));
-          else list = list.concat(blocks(-1, zb + R + 1, Db / 2 - 2.5), blocks(1, zb + R + 1, Db / 2 - 2.5));
+          else if (T) list = list.concat(sideRibs(-1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY), sideRibs(1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY)); // 톨디: 옆면도 세로 리브
+          else list = list.concat(blocks(-1, zb + R, Db / 2 - 2.0), blocks(1, zb + R, Db / 2 - 2.0)); // 파비스: 가로 막대 격자
           if (!V) { // 윗면 블록
             const n = Math.max(2, Math.floor((W * 0.6) / 4.2));
             for (let i = 0; i < n; i++) { const x = -((n - 1) * 4.2) / 2 + i * 4.2; if (Math.abs(x) < W * 0.2) continue; list.push([2.4, 1.2, Db * 0.5, x, Hs / 2 + 0.6 - 0.75, zb + R + 1 + Db * 0.25, 0.4]); }
           }
           g.add(ribs(list, ribMat));
+          if (V) { // 벌컨 뒷면 위쪽 가운데: 접이식 컵홀더·걸이 패널 (둥근 사각, 공식몰 사진)
+            g.add(box(9.6, 7.4, 1.6, 1.4, plastic, 0, Hs * 0.26, zb - 0.2, 3));
+            g.add(box(7.4, 5.2, 0.6, 0.9, MAT.plastic(new THREE.Color(col.hex).multiplyScalar(0.8).getHex()), 0, Hs * 0.26, zb - 1.0, 2));
+          }
           // 안쪽 X자 스트랩 + 버클
           const L = Math.hypot(W - 6, Hs - 6) * 0.98, a = Math.atan2(Hs - 6, W - 6);
           [a, -a].forEach((an) => { const s = box(L, 2.2, 0.4, 0.2, MAT.fabric2(), 0, 0, Db / 2 - 2.2, 1); s.rotation.z = an; g.add(s); });
@@ -670,13 +689,14 @@
           const zf = Df / 2;
           let list = faceRibs(zf, +1, ribH, ribY);
           if (V) list = list.concat(sideRibs(-1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY), sideRibs(1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY));
-          else list = list.concat(blocks(-1, -Df / 2 + 2.5, zf - R - 1), blocks(1, -Df / 2 + 2.5, zf - R - 1));
+          else if (T) list = list.concat(sideRibs(-1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY), sideRibs(1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY));
+          else list = list.concat(blocks(-1, -Df / 2 + 2.0, zf - R), blocks(1, -Df / 2 + 2.0, zf - R));
           g.add(ribs(list, ribMat));
           const yb = Hs / 2 - Hs * spec.top * 0.5;
           if (V) {
-            g.add(box(4.2, 4.2, 0.7, 0.6, MAT.alu(), 0, yb, zf + 0.2, 2)); // 작은 사각 배지
+            g.add(box(4.2, 4.2, 0.7, 0.6, MAT.alu(), -W * 0.2, yb, zf + 0.2, 2)); // 작은 사각 배지 (앞면 왼쪽 위, 공식 사진 기준)
             const lp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: 0x333333, metalness: 0.5, roughness: 0.4 }));
-            lp.position.set(0, yb, zf + 0.58); g.add(lp);
+            lp.position.set(-W * 0.2, yb, zf + 0.58); g.add(lp);
           } else {
             g.add(box(W * 0.28, 3.4, 1.0, 0.5, MAT.black(), 0, yb, zf + 0.1, 2)); // 손잡이 홈
             g.add(box(W * 0.24, 1.4, 0.9, 0.5, MAT.aluDark(), 0, yb + 0.2, zf + 0.5, 2));
@@ -692,10 +712,10 @@
         if (frame) {
           addPart("band", "알루미늄 프레임", "frame", "band", new THREE.Vector3(0, yc, zS), W * 0.3, "back", (g) => {
             const H2 = Hs / 2;
-            g.add(box(W + 0.4, t, fd, 0.5, MAT.alu(), 0, H2 - t * 0.35, 0, 2));
-            g.add(box(W + 0.4, t, fd, 0.5, MAT.alu(), 0, -H2 + t * 0.35, 0, 2));
-            g.add(box(t, Hs + 0.4, fd, 0.5, MAT.alu(), W / 2 - t * 0.35, 0, 0, 2));
-            g.add(box(t, Hs + 0.4, fd, 0.5, MAT.alu(), -W / 2 + t * 0.35, 0, 0, 2));
+            g.add(box(W + 0.4, t, fd, 0.5, frameMat, 0, H2 - t * 0.35, 0, 2));
+            g.add(box(W + 0.4, t, fd, 0.5, frameMat, 0, -H2 + t * 0.35, 0, 2));
+            g.add(box(t, Hs + 0.4, fd, 0.5, frameMat, W / 2 - t * 0.35, 0, 0, 2));
+            g.add(box(t, Hs + 0.4, fd, 0.5, frameMat, -W / 2 + t * 0.35, 0, 0, 2));
             const xo = W / 2 - t * 0.35 + t / 2, yo = H2 - t * 0.35 + t / 2;
             let pts = lineOf([-W / 2 + 4, yo, fd * 0.2], [W / 2 - 4, yo, fd * 0.2], 5.5);
             pts = pts.concat(lineOf([xo, -H2 + 6, fd * 0.2], [xo, H2 - 6, fd * 0.2], 5.5), lineOf([-xo, -H2 + 6, fd * 0.2], [-xo, H2 - 6, fd * 0.2], 5.5));
@@ -716,18 +736,18 @@
         // ── 코너 가드 (앞 4 · 뒤 4)
         const cs = V ? 3.4 : Math.max(3.6, Math.min(6.4, Hs * 0.08));
         const cornersOf = (ez) => [1, -1].flatMap((ex) => [1, -1].map((ey) => ({ x: ex * (W / 2 - 0.3), y: ey * (Hs / 2 - 0.3), z: 0, ex, ey, ez })));
-        addPart("corner_f", "코너 가드 (앞)", "frame", "corner", new THREE.Vector3(0, yc, zF - 0.3), W * 0.25, "front", (g) => cornerGuards(g, cornersOf(1), cs, cornerMat, frame));
-        addPart("corner_b", "코너 가드 (뒤)", "frame", "corner", new THREE.Vector3(0, yc, zB + 0.3), W * 0.25, "back", (g) => cornerGuards(g, cornersOf(-1), cs, cornerMat, frame));
+        addPart("corner_f", "코너 가드 (앞)", "frame", "corner", new THREE.Vector3(0, yc, zF - 0.3), W * 0.25, "front", (g) => cornerGuards(g, cornersOf(1), cs, cornerMat, T));
+        addPart("corner_b", "코너 가드 (뒤)", "frame", "corner", new THREE.Vector3(0, yc, zB + 0.3), W * 0.25, "back", (g) => cornerGuards(g, cornersOf(-1), cs, cornerMat, T));
 
         // ── 바퀴 4개
-        const hubHex = V ? (col.fam === "green" || col.fam === "yellow" ? col.hex : 0xf05a23) : T ? 0x8f949b : P ? 0x9a9ea4 : col.hex;
+        const hubHex = V ? (col.fam === "green" || col.fam === "yellow" ? col.hex : 0xf05a23) : col.hex; // 톨디·파비스 허브캡 = 바디색 (공식몰 사진)
         [["wheel_fl", "앞바퀴 (왼쪽)", -1, 1], ["wheel_fr", "앞바퀴 (오른쪽)", 1, 1], ["wheel_bl", "뒷바퀴 (왼쪽)", -1, -1], ["wheel_br", "뒷바퀴 (오른쪽)", 1, -1]].forEach(([id, label, sx, sz]) => {
           addPart(id, label, "wheel", "wheel", new THREE.Vector3(sx * (W / 2 - 4.6), y0, sz * (D / 2 - 4.6)), 6.5, "back", (g) => g.add(caster(wr, hubHex, MAT.black())));
         });
 
         // ── 핸들: 트롤리 + 윗손잡이 + 옆손잡이
         const hx = W * 0.19, ext = Hs * 0.52, stages = T ? 4 : 3;
-        const gripMat = V ? (col.fam === "green" || col.fam === "yellow" ? plastic : MAT.plastic(0xf05a23)) : T || P ? MAT.aluDark() : plastic;
+        const gripMat = V ? (col.fam === "green" || col.fam === "yellow" ? plastic : MAT.plastic(0xf05a23)) : plastic; // 톨디·파비스 T그립 = 바디색
         addPart("trolley", `${stages}단 트롤리`, "handle", "handle", new THREE.Vector3(0, yt, zB + 3.4), Math.max(9, hx), "back", (g) => g.add(trolley(ext, hx, gripMat, stages)));
         if (V) {
           addPart("topgrip", "윗손잡이 (오렌지 커버)", "handle", "grip", new THREE.Vector3(0, yt + 1.6, zS + 0.8), 6, "back", (g) => {
@@ -742,24 +762,30 @@
             const o = box(3.0, 7.2, 3.8, 1.3, MAT.orange(), 0.3, 0, 0, 3); o.rotation.z = Math.PI / 2; g.add(o);
           });
         } else {
-          addPart("topgrip", "윗손잡이", "handle", "grip", new THREE.Vector3(0, yt, zS - 1), 6, "back", (g) => {
+          addPart("topgrip", "윗손잡이 (오토슬립)", "handle", "grip", new THREE.Vector3(0, yt, zS - 1), 6, "back", (g) => {
             g.add(box(W * 0.3, 1.0, 4.4, 0.3, MAT.black(), 0, 0.2, 0, 2));
-            g.add(box(W * 0.26, 1.3, 1.7, 0.6, MAT.alu(), 0, 1.1, 0, 2));
+            g.add(box(W * 0.26, 1.3, 1.7, 0.6, frameMat, 0, 1.1, 0, 2));
             [-W * 0.11, W * 0.11].forEach((x) => g.add(box(1.4, 1.2, 1.7, 0.3, MAT.aluDark(), x, 0.5, 0, 1)));
           });
-          addPart("sidegrip", T ? "옆손잡이 (오토슬립)" : "옆손잡이", "handle", "grip", new THREE.Vector3(W / 2 + t * 0.15 + 1.6, yc, zS), 6, "back", (g) => {
-            g.add(box(2.2, 13, 3.2, 1.0, T ? MAT.aluDark() : MAT.black(), 0.2, 0, 0, 3));
-            [-5.0, 5.0].forEach((y) => g.add(box(2.0, 2.4, 2.6, 0.4, MAT.alu(), -0.9, y, 0, 2)));
+          const midLock = T && st.size >= 30; // 톨디 30·32인치: 옆손잡이 가운데 잠금장치 (공식몰 "3중 잠금장치")
+          addPart("sidegrip", midLock ? "옆손잡이 (메탈 바) + 가운데 잠금" : "옆손잡이 (메탈 바)", "handle", "grip", new THREE.Vector3(W / 2 + t * 0.15 + 1.6, yc, zS), 6, "back", (g) => {
+            g.add(box(2.2, 13, 3.2, 1.0, frameMat, 0.2, 0, 0, 3));
+            [-5.0, 5.0].forEach((y) => g.add(box(2.0, 2.4, 2.6, 0.4, frameMat, -0.9, y, 0, 2)));
+            if (midLock) {
+              g.add(box(1.2, 4.4, 4.4, 0.4, latchMat, 0.9, 0, 0, 2));
+              g.add(box(0.3, 1.0, 1.8, 0.1, MAT.black(), 1.55, 0.5, 0, 1));
+              const r = box(0.25, 0.6, 0.6, 0.05, MAT.red(), 1.55, -0.9, 0, 1); r.rotation.x = Math.PI / 4; g.add(r);
+            }
           });
         }
 
         // ── 잠금 · 마감
         if (frame) {
           const lx = W / 2 - t * 0.35 + t / 2;
-          addPart("latch_t", "TSA 래치 (위)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.22, zS), 5, "front", (g) => g.add(latch("x")));
-          addPart("latch_b", "TSA 래치 (아래)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.78, zS), 5, "front", (g) => g.add(latch("x")));
-          if (P) addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 + 0.3, yc + Hs * 0.04, zS - gap / 2 - 4.2), 5, "back", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, Hs * 0.24, 2.4), MAT.plate()); m.castShadow = true; g.add(m); });
-          else addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * 0.02, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate()); m.castShadow = true; g.add(m); });
+          addPart("latch_t", "TSA 래치 (위)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.22, zS), 5, "front", (g) => g.add(latch("x", latchMat)));
+          addPart("latch_b", "TSA 래치 (아래)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.78, zS), 5, "front", (g) => g.add(latch("x", latchMat)));
+          // 명판: 톨디·파비스 모두 앞면 오른쪽 세로 (파비스는 중앙보다 조금 아래, 블랙은 검정 명판) - 공식몰 사진 기준
+          addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + (P ? -Hs * 0.05 : Hs * 0.02), zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate(col.fam === "black")); m.castShadow = true; g.add(m); });
         } else {
           addPart("tsa", "사이드 TSA 자물쇠", "lock", "lock", new THREE.Vector3(W / 2 + 0.7, yt - Hs * 0.15, zS), 5, "back", (g) => {
             g.add(box(1.6, 4.8, 3.8, 0.5, MAT.black(), 0, 0, 0, 2));
@@ -769,7 +795,7 @@
           addPart("pulls", "지퍼 손잡이 2개", "lock", "band", new THREE.Vector3(W / 2 + 0.9, yt - Hs * 0.06, zS), 4.5, "front", (g) => {
             [-1.1, 1.1].forEach((dz) => { g.add(box(0.9, 2.4, 1.3, 0.3, MAT.black(), 0, 0, dz, 2)); g.add(box(0.6, 3.2, 1.1, 0.3, MAT.aluDark(), 0.1, -2.6, dz, 1)); });
           });
-          addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * 0.02, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate()); m.castShadow = true; g.add(m); });
+          addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc - Hs * 0.06, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate()); m.castShadow = true; g.add(m); }); // 벌컨: 앞면 오른쪽, 중앙보다 조금 아래
         }
         hinge = { pivot: new THREE.Vector3(-W / 2, yc, zS), axis: "y", angle: -1.55, key: "front" };
         dims.total = yt + ext * 0.55;
@@ -845,7 +871,7 @@
         });
         // ── 핸들: 3단 트롤리(뒤쪽) + 뚜껑 윗손잡이
         const hx = W * 0.14, ext = Hs * 0.95;
-        addPart("trolley", "3단 트롤리", "handle", "handle", new THREE.Vector3(0, ySplit - Hb * 0.35, zB - 1.6), Math.max(9, hx), "body", (g) => g.add(trolley(ext, hx, plastic, 3)));
+        addPart("trolley", "트롤리 (2단 높이조절)", "handle", "handle", new THREE.Vector3(0, ySplit - Hb * 0.35, zB - 1.6), Math.max(9, hx), "body", (g) => g.add(trolley(ext, hx, plastic, 3)));
         addPart("topgrip", "윗손잡이 (메탈)", "handle", "grip", new THREE.Vector3(0, yt, 0), 6, "lid", (g) => {
           g.add(box(14, 1.0, 4.6, 0.3, MAT.black(), 0, 0.2, 0, 2));
           g.add(box(12, 1.4, 1.8, 0.6, MAT.alu(), 0, 1.2, 0, 2));
