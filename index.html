@@ -2,21 +2,12 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
-    />
-    <title>캐리어 공방 — 나만의 스탁사인 캐리어 만들기</title>
-    <meta
-      name="description"
-      content="스탁사인 캐리어 부품을 골라 3D로 설계하고 직접 조립하는 @starksein_travels 이벤트 게임"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>캐리어 공방 — 스탁사인 캐리어 조립 게임</title>
+    <meta name="description" content="스탁사인 타프·벌컨·톨디·파비스 중 하나를 골라 외관부터 바퀴·핸들·잠금까지 직접 조립하는 @starksein_travels 이벤트 게임" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" />
     <script type="importmap">
       {
         "imports": {
@@ -27,673 +18,141 @@
     </script>
     <style>
       :root {
-        --bg: #0f1114;
-        --bg2: #1a1d22;
-        --fg: #eef0f1;
-        --muted: #9aa0a6;
-        --charcoal: #17191c;
-        --silver: #eef0f1;
-        --green: #2f6b4f;
-        --gold: #d9a85c;
-        --gold2: #9a5b12;
-        --glass: rgba(23, 25, 28, 0.72);
-        --line: rgba(238, 240, 241, 0.12);
-        --safe-t: env(safe-area-inset-top, 0px);
-        --safe-b: env(safe-area-inset-bottom, 0px);
+        --bg: #0f1114; --bg2: #1a1d22; --fg: #eef0f1; --muted: #9aa0a6; --charcoal: #17191c;
+        --green: #2f6b4f; --gold: #d9a85c; --gold2: #9a5b12; --glass: rgba(23, 25, 28, 0.74);
+        --line: rgba(238, 240, 241, 0.12); --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
       }
-      * {
-        box-sizing: border-box;
-        -webkit-tap-highlight-color: transparent;
-      }
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        background: var(--bg);
-        color: var(--fg);
-        font-family: "IBM Plex Sans KR", system-ui, sans-serif;
-        overflow: hidden;
-        overscroll-behavior: none;
-      }
-      #app {
-        position: fixed;
-        inset: 0;
-        background: radial-gradient(
-          120% 80% at 50% 20%,
-          #23272e 0%,
-          #14161a 55%,
-          #0b0c0e 100%
-        );
-      }
-      #app::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: radial-gradient(
-          60% 40% at 50% 85%,
-          rgba(217, 168, 92, 0.12),
-          transparent 70%
-        );
-      }
-      canvas#gl {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-        touch-action: none;
-      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: "IBM Plex Sans KR", system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+      #app { position: fixed; inset: 0; background: radial-gradient(120% 80% at 50% 18%, #262a31 0%, #14161a 55%, #0a0b0d 100%); }
+      #app::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 50% 88%, rgba(217, 168, 92, 0.1), transparent 70%); }
+      canvas#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-      /* 상단 */
-      header {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        padding: calc(var(--safe-t) + 12px) 16px 10px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        z-index: 5;
-        pointer-events: none;
-      }
-      header .brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      header img {
-        height: 22px;
-        filter: invert(1) brightness(1.1);
-        opacity: 0.92;
-      }
-      header img.mark {
-        height: 26px;
-      }
-      header .step {
-        font-family: "Cormorant Garamond", serif;
-        font-style: italic;
-        font-size: 15px;
-        color: var(--gold);
-        letter-spacing: 0.04em;
-      }
-      header button {
-        pointer-events: auto;
-      }
-      .icon-btn {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        border: 1px solid var(--line);
-        background: var(--glass);
-        color: var(--fg);
-        font-size: 16px;
-        display: grid;
-        place-items: center;
-        backdrop-filter: blur(10px);
-        cursor: pointer;
-      }
+      header { position: absolute; top: 0; left: 0; right: 0; padding: calc(var(--safe-t) + 12px) 16px 10px; display: flex; align-items: center; justify-content: space-between; z-index: 5; pointer-events: none; }
+      header .brand { display: flex; align-items: center; gap: 8px; }
+      header img { height: 22px; filter: invert(1) brightness(1.1); opacity: 0.92; }
+      header img.mark { height: 26px; }
+      header .step { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 15px; color: var(--gold); letter-spacing: 0.04em; }
+      header button { pointer-events: auto; }
+      .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font-size: 16px; display: grid; place-items: center; backdrop-filter: blur(10px); cursor: pointer; }
 
-      .screen {
-        position: absolute;
-        inset: 0;
-        z-index: 4;
-        display: none;
-        pointer-events: none;
-      }
-      .screen.on {
-        display: block;
-      }
-      .screen > * {
-        pointer-events: auto;
-      }
+      .screen { position: absolute; inset: 0; z-index: 4; display: none; pointer-events: none; }
+      .screen.on { display: block; }
+      .screen > * { pointer-events: auto; }
 
       /* 인트로 */
-      #intro .hero {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: calc(var(--safe-b) + 28px);
-        padding: 0 22px;
-        text-align: center;
-      }
-      .eyebrow {
-        font-family: "Cormorant Garamond", serif;
-        font-style: italic;
-        color: var(--gold);
-        font-size: 17px;
-        letter-spacing: 0.08em;
-      }
-      h1 {
-        font-family: "Black Han Sans", sans-serif;
-        font-weight: 400;
-        font-size: clamp(38px, 11vw, 56px);
-        line-height: 1.05;
-        margin: 6px 0 10px;
-        letter-spacing: -0.01em;
-        text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
-      }
-      h1 em {
-        font-style: normal;
-        color: var(--gold);
-      }
-      .lead {
-        color: var(--muted);
-        font-size: 15px;
-        line-height: 1.55;
-        margin: 0 auto 18px;
-        max-width: 420px;
-      }
-      .steps {
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-        margin-bottom: 18px;
-        flex-wrap: wrap;
-      }
-      .steps span {
-        font-size: 12px;
-        padding: 6px 10px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: var(--glass);
-        color: var(--fg);
-        backdrop-filter: blur(8px);
-      }
-      .steps b {
-        color: var(--gold);
-        font-weight: 700;
-        margin-right: 4px;
-      }
-      .btn {
-        appearance: none;
-        border: 0;
-        cursor: pointer;
-        font-family: inherit;
-        font-weight: 700;
-        font-size: 16px;
-        padding: 15px 26px;
-        border-radius: 14px;
-        color: #111;
-        background: linear-gradient(180deg, #f1cf8f, #d9a85c 55%, #b9833a);
-        box-shadow:
-          0 10px 30px rgba(217, 168, 92, 0.28),
-          inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        transition:
-          transform 0.12s ease,
-          filter 0.12s ease;
-      }
-      .btn:active {
-        transform: translateY(1px) scale(0.99);
-        filter: brightness(0.95);
-      }
-      .btn.ghost {
-        background: var(--glass);
-        color: var(--fg);
-        border: 1px solid var(--line);
-        box-shadow: none;
-        backdrop-filter: blur(10px);
-      }
-      .btn.sm {
-        font-size: 14px;
-        padding: 11px 16px;
-        border-radius: 11px;
-      }
-      .btn:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
+      #intro .hero { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 28px); padding: 0 22px; text-align: center; }
+      .eyebrow { font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); font-size: 17px; letter-spacing: 0.08em; }
+      h1 { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: clamp(38px, 11vw, 56px); line-height: 1.05; margin: 6px 0 10px; letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); }
+      h1 em { font-style: normal; color: var(--gold); }
+      .lead { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0 auto 16px; max-width: 440px; }
+      .steps { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+      .steps span { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--fg); backdrop-filter: blur(8px); }
+      .steps b { color: var(--gold); font-weight: 700; margin-right: 4px; }
+      .btn { appearance: none; border: 0; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 16px; padding: 15px 26px; border-radius: 14px; color: #111; background: linear-gradient(180deg, #f1cf8f, #d9a85c 55%, #b9833a); box-shadow: 0 10px 30px rgba(217, 168, 92, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5); transition: transform 0.12s ease, filter 0.12s ease; }
+      .btn:active { transform: translateY(1px) scale(0.99); filter: brightness(0.95); }
+      .btn.ghost { background: var(--glass); color: var(--fg); border: 1px solid var(--line); box-shadow: none; backdrop-filter: blur(10px); }
+      .btn.sm { font-size: 14px; padding: 11px 16px; border-radius: 11px; }
+      .btn:disabled { opacity: 0.45; cursor: default; }
 
-      /* 설계 패널 */
-      .sheet {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 12px 0 calc(var(--safe-b) + 12px);
-        background: linear-gradient(
-          180deg,
-          rgba(20, 22, 26, 0) 0%,
-          rgba(20, 22, 26, 0.86) 18%,
-          rgba(16, 17, 20, 0.96) 100%
-        );
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-top: 1px solid var(--line);
-      }
-      .tabs {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        padding: 0 14px 10px;
-        scrollbar-width: none;
-      }
-      .tabs::-webkit-scrollbar {
-        display: none;
-      }
-      .tab {
-        flex: 0 0 auto;
-        padding: 8px 13px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
-        background: transparent;
-        color: var(--muted);
-        font-family: inherit;
-        font-size: 13px;
-        font-weight: 500;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .tab.on {
-        color: #111;
-        background: var(--gold);
-        border-color: var(--gold);
-        font-weight: 700;
-      }
-      .tab .dot {
-        display: inline-block;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--gold);
-        margin-left: 6px;
-        vertical-align: middle;
-      }
-      .tab.on .dot {
-        background: #111;
-      }
-      .opts {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        padding: 4px 14px 6px;
-        scrollbar-width: none;
-        scroll-snap-type: x proximity;
-      }
-      .opts::-webkit-scrollbar {
-        display: none;
-      }
-      .opt {
-        flex: 0 0 auto;
-        min-width: 104px;
-        padding: 10px 12px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.04);
-        color: var(--fg);
-        text-align: left;
-        cursor: pointer;
-        font-family: inherit;
-        scroll-snap-align: start;
-        transition:
-          transform 0.12s ease,
-          border-color 0.12s,
-          background 0.12s;
-      }
-      .opt:active {
-        transform: scale(0.97);
-      }
-      .opt.on {
-        border-color: var(--gold);
-        background: rgba(217, 168, 92, 0.14);
-        box-shadow: 0 0 0 1px var(--gold) inset;
-      }
-      .opt .nm {
-        display: block;
-        font-weight: 700;
-        font-size: 14px;
-      }
-      .opt .ds {
-        display: block;
-        color: var(--muted);
-        font-size: 11.5px;
-        margin-top: 3px;
-        line-height: 1.35;
-      }
-      .opt .sw {
-        display: inline-block;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        margin-bottom: 6px;
-        border: 2px solid rgba(255, 255, 255, 0.25);
-        box-shadow:
-          inset 0 -6px 10px rgba(0, 0, 0, 0.25),
-          0 2px 6px rgba(0, 0, 0, 0.4);
-      }
-      .opt .big {
-        display: block;
-        font-family: "Black Han Sans", sans-serif;
-        font-size: 26px;
-        line-height: 1;
-        margin-bottom: 4px;
-      }
-      .opt .big small {
-        font-family: "IBM Plex Sans KR";
-        font-size: 12px;
-        color: var(--muted);
-        margin-left: 2px;
-      }
-      .sheet .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 8px 14px 0;
-      }
-      .hint {
-        font-size: 12.5px;
-        color: var(--muted);
-      }
-      .hint b {
-        color: var(--gold);
-        font-weight: 700;
-      }
-      .evidence {
-        font-size: 11.5px;
-        color: var(--muted);
-        padding: 6px 14px 0;
-        line-height: 1.5;
-      }
+      /* 모델 고르기 */
+      .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 0 calc(var(--safe-b) + 12px); background: linear-gradient(180deg, rgba(20, 22, 26, 0) 0%, rgba(20, 22, 26, 0.88) 14%, rgba(16, 17, 20, 0.97) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+      .sh-title { display: flex; align-items: baseline; gap: 8px; padding: 0 16px 8px; flex-wrap: wrap; }
+      .sh-title b { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 24px; }
+      .sh-title .en { font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); font-size: 16px; letter-spacing: 0.08em; }
+      .sh-title .tag { color: var(--muted); font-size: 12.5px; flex-basis: 100%; line-height: 1.4; }
+      .models { display: flex; gap: 8px; overflow-x: auto; padding: 2px 14px 8px; scrollbar-width: none; }
+      .models::-webkit-scrollbar { display: none; }
+      .mcard { flex: 0 0 auto; width: 118px; padding: 10px 11px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--fg); text-align: left; cursor: pointer; font-family: inherit; transition: transform 0.12s, border-color 0.12s, background 0.12s; }
+      .mcard:active { transform: scale(0.97); }
+      .mcard.on { border-color: var(--gold); background: rgba(217, 168, 92, 0.14); box-shadow: 0 0 0 1px var(--gold) inset; }
+      .mcard .nm { display: block; font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 18px; line-height: 1.1; }
+      .mcard .en { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); font-size: 13px; letter-spacing: 0.06em; }
+      .mcard .ds { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; line-height: 1.35; }
+      .rowlbl { padding: 2px 16px 4px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+      .opts { display: flex; gap: 8px; overflow-x: auto; padding: 2px 14px 8px; scrollbar-width: none; }
+      .opts::-webkit-scrollbar { display: none; }
+      .opt { flex: 0 0 auto; min-width: 78px; padding: 8px 11px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--fg); text-align: left; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 8px; transition: transform 0.12s, border-color 0.12s, background 0.12s; }
+      .opt:active { transform: scale(0.97); }
+      .opt.on { border-color: var(--gold); background: rgba(217, 168, 92, 0.14); box-shadow: 0 0 0 1px var(--gold) inset; }
+      .opt .nm { font-weight: 700; font-size: 13px; white-space: nowrap; }
+      .opt .sw { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4); flex: 0 0 auto; }
+      .opt .big { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 20px; line-height: 1; }
+      .opt .big small { font-family: "IBM Plex Sans KR"; font-size: 11px; color: var(--muted); margin-left: 2px; }
+      .opt .ds { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .sheet .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px 0; }
+      .hint { font-size: 12.5px; color: var(--muted); }
+      .hint b { color: var(--gold); font-weight: 700; }
+      .evidence { font-size: 11.5px; color: var(--muted); padding: 0 16px 2px; line-height: 1.5; }
 
       /* 조립 */
-      #assemble .hud {
-        position: absolute;
-        top: calc(var(--safe-t) + 60px);
-        left: 14px;
-        right: 14px;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-        pointer-events: none;
-      }
-      .pill {
-        padding: 8px 12px;
-        border-radius: 12px;
-        background: var(--glass);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
-        font-size: 13px;
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-      .pill .t {
-        font-family: "IBM Plex Mono", monospace;
-        font-weight: 700;
-        font-size: 16px;
-        color: var(--gold);
-        letter-spacing: 0.04em;
-      }
-      .pill .m {
-        color: var(--muted);
-      }
-      .progress {
-        height: 4px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.1);
-        overflow: hidden;
-        width: 120px;
-      }
-      .progress i {
-        display: block;
-        height: 100%;
-        width: 0;
-        background: linear-gradient(90deg, var(--gold2), var(--gold));
-        transition: width 0.35s ease;
-      }
-      #toast {
-        position: absolute;
-        left: 50%;
-        top: calc(var(--safe-t) + 118px);
-        transform: translateX(-50%);
-        padding: 10px 16px;
-        border-radius: 12px;
-        background: var(--glass);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
-        font-size: 14px;
-        font-weight: 700;
-        opacity: 0;
-        transition:
-          opacity 0.25s,
-          transform 0.25s;
-        pointer-events: none;
-        white-space: nowrap;
-        z-index: 6;
-      }
-      #toast.on {
-        opacity: 1;
-        transform: translateX(-50%) translateY(-4px);
-      }
-      #toast.ok {
-        color: var(--gold);
-      }
-      #toast.bad {
-        color: #ff8a80;
-      }
-      .tray {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 10px 0 calc(var(--safe-b) + 12px);
-        background: linear-gradient(
-          180deg,
-          rgba(20, 22, 26, 0),
-          rgba(16, 17, 20, 0.95) 30%
-        );
-        backdrop-filter: blur(12px);
-        border-top: 1px solid var(--line);
-      }
-      .tray .title {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 14px 8px;
-        font-size: 13px;
-        color: var(--muted);
-      }
-      .tray .title b {
-        color: var(--fg);
-      }
-      .chips {
-        display: flex;
-        gap: 10px;
-        overflow-x: auto;
-        padding: 4px 14px 6px;
-        scrollbar-width: none;
-        touch-action: pan-x;
-      }
-      .chips::-webkit-scrollbar {
-        display: none;
-      }
-      .chip {
-        flex: 0 0 auto;
-        width: 92px;
-        height: 92px;
-        border-radius: 16px;
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--fg);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: grab;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: pan-x;
-        transition:
-          transform 0.12s,
-          opacity 0.25s,
-          border-color 0.12s;
-        position: relative;
-      }
-      .chip svg {
-        width: 36px;
-        height: 36px;
-        fill: none;
-        stroke: var(--gold);
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .chip.done {
-        opacity: 0.28;
-        cursor: default;
-      }
-      .chip.done::after {
-        content: "✓";
-        position: absolute;
-        top: 6px;
-        right: 8px;
-        color: var(--gold);
-        font-size: 13px;
-      }
-      .chip.picked {
-        border-color: var(--gold);
-        transform: scale(1.06);
-        background: rgba(217, 168, 92, 0.16);
-      }
-      .chip.wrong {
-        animation: shake 0.4s;
-        border-color: #ff8a80;
-      }
-      @keyframes shake {
-        0%,
-        100% {
-          transform: translateX(0);
-        }
-        25% {
-          transform: translateX(-5px);
-        }
-        75% {
-          transform: translateX(5px);
-        }
-      }
-      #flash {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(
-          60% 60% at 50% 45%,
-          rgba(241, 207, 143, 0.35),
-          transparent 70%
-        );
-        opacity: 0;
-        pointer-events: none;
-        z-index: 3;
-        transition: opacity 0.35s;
-      }
+      #assemble .hud { position: absolute; top: calc(var(--safe-t) + 60px); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+      .pill { padding: 8px 12px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); font-size: 13px; display: flex; gap: 10px; align-items: center; }
+      .pill .t { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 16px; color: var(--gold); letter-spacing: 0.04em; }
+      .pill .m { color: var(--muted); }
+      .progress { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; width: 110px; }
+      .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold2), var(--gold)); transition: width 0.35s ease; }
+      #stageBanner { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.9); text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.35s, transform 0.35s; z-index: 6; }
+      #stageBanner.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      #stageBanner .k { font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); font-size: 20px; letter-spacing: 0.1em; }
+      #stageBanner .n { font-family: "Black Han Sans", sans-serif; font-size: clamp(30px, 8vw, 44px); text-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+      #stageBanner .s { color: var(--muted); font-size: 14px; margin-top: 4px; }
+      #toast { position: absolute; left: 50%; top: calc(var(--safe-t) + 118px); transform: translateX(-50%); padding: 10px 16px; border-radius: 12px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(10px); font-size: 14px; font-weight: 700; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; white-space: nowrap; z-index: 6; }
+      #toast.on { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+      #toast.ok { color: var(--gold); }
+      #toast.bad { color: #ff8a80; }
+      .tray { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 0 calc(var(--safe-b) + 12px); background: linear-gradient(180deg, rgba(20, 22, 26, 0), rgba(16, 17, 20, 0.95) 30%); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+      .tray .title { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; font-size: 13px; color: var(--muted); gap: 8px; }
+      .tray .title b { color: var(--fg); }
+      .tray .title .stg { display: flex; gap: 4px; }
+      .tray .title .stg i { width: 14px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); }
+      .tray .title .stg i.done { background: var(--gold); }
+      .tray .title .stg i.cur { background: #f1cf8f; box-shadow: 0 0 8px rgba(241, 207, 143, 0.8); }
+      .chips { display: flex; gap: 10px; overflow-x: auto; padding: 4px 14px 6px; scrollbar-width: none; touch-action: pan-x; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); color: var(--fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-x; transition: transform 0.12s, opacity 0.25s, border-color 0.12s; position: relative; text-align: center; line-height: 1.2; padding: 4px; }
+      .chip svg { width: 36px; height: 36px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .chip.done { opacity: 0.28; cursor: default; }
+      .chip.done::after { content: "✓"; position: absolute; top: 6px; right: 8px; color: var(--gold); font-size: 13px; }
+      .chip.picked { border-color: var(--gold); transform: scale(1.06); background: rgba(217, 168, 92, 0.16); }
+      .chip.wrong { animation: shake 0.4s; border-color: #ff8a80; }
+      @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+      #flash { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 45%, rgba(241, 207, 143, 0.35), transparent 70%); opacity: 0; pointer-events: none; z-index: 3; transition: opacity 0.35s; }
 
       /* 완성 */
-      #result {
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        background: rgba(10, 11, 13, 0.6);
-        backdrop-filter: blur(6px);
-      }
-      #result .wrap {
-        min-height: 100%;
-        padding: calc(var(--safe-t) + 64px) 16px calc(var(--safe-b) + 24px);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-      }
-      #result h2 {
-        font-family: "Black Han Sans", sans-serif;
-        font-weight: 400;
-        font-size: 30px;
-        margin: 0;
-        text-align: center;
-      }
-      #result h2 em {
-        font-style: normal;
-        color: var(--gold);
-      }
-      #result p.sub {
-        margin: 0;
-        color: var(--muted);
-        font-size: 14px;
-        text-align: center;
-      }
-      #cardImg {
-        width: min(100%, 360px);
-        border-radius: 18px;
-        box-shadow:
-          0 20px 60px rgba(0, 0, 0, 0.6),
-          0 0 0 1px var(--line);
-      }
-      .actions {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      .howto {
-        max-width: 380px;
-        width: 100%;
-        padding: 12px 14px;
-        border-radius: 14px;
-        background: var(--glass);
-        border: 1px solid var(--line);
-        font-size: 13px;
-        line-height: 1.6;
-        color: var(--muted);
-      }
-      .howto b {
-        color: var(--fg);
-      }
+      .rsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 66%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(var(--safe-b) + 20px); background: rgba(14, 15, 18, 0.9); backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .rsheet h2 { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 28px; margin: 0; text-align: center; }
+      .rsheet h2 em { font-style: normal; color: var(--gold); }
+      .rsheet p.sub { margin: 0; color: var(--muted); font-size: 13.5px; text-align: center; line-height: 1.5; }
+      #cardImg { width: min(100%, 300px); aspect-ratio: 9 / 16; border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line); }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+      .howto { max-width: 380px; width: 100%; padding: 12px 14px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--muted); }
+      .howto b { color: var(--fg); }
+      #openBtn.on { border-color: var(--gold); color: var(--gold); }
 
-      #nogl {
-        position: absolute;
-        inset: 0;
-        display: none;
-        place-items: center;
-        padding: 24px;
-        text-align: center;
-        z-index: 9;
-        background: var(--bg);
-      }
-      #loading {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        z-index: 8;
-        background: var(--bg);
-        transition: opacity 0.5s;
-      }
-      #loading .sp {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        border: 3px solid rgba(255, 255, 255, 0.1);
-        border-top-color: var(--gold);
-        animation: spin 1s linear infinite;
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
+      #nogl { position: absolute; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; z-index: 9; background: var(--bg); }
+      #loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 8; background: var(--bg); transition: opacity 0.5s; }
+      #loading .sp { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.1); border-top-color: var(--gold); animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
       @media (min-width: 700px) {
-        .sheet,
-        .tray {
-          left: 50%;
-          transform: translateX(-50%);
-          width: 560px;
-          border-radius: 22px 22px 0 0;
-          border: 1px solid var(--line);
-          border-bottom: 0;
-        }
+        .sheet, .tray { left: 50%; transform: translateX(-50%); width: 600px; border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; }
+        .mcard { width: 134px; }
+      }
+      @media (min-width: 960px) {
+        .sheet, .tray, .rsheet { left: auto; right: 24px; top: calc(var(--safe-t) + 70px); bottom: 24px; transform: none; width: 400px; max-height: none; border-radius: 22px; border: 1px solid var(--line); padding: 16px 0 16px; background: rgba(14, 15, 18, 0.9); overflow-y: auto; }
+        .rsheet { padding: 16px 16px 20px; height: auto; }
+        .sheet .row { flex-direction: column; align-items: stretch; }
+        .sheet .row > div { justify-content: flex-end; }
+        .models { flex-wrap: wrap; }
+        .mcard { width: calc(50% - 4px); }
+        .opts { flex-wrap: wrap; }
+        .tray { display: flex; flex-direction: column; }
+        .tray .title { flex-direction: column; align-items: flex-start; gap: 8px; }
+        .chips { flex-wrap: wrap; justify-content: center; }
+        #assemble .hud { right: 450px; }
+        #stageBanner { left: calc((100% - 424px) / 2); }
+        #toast { left: calc((100% - 424px) / 2); }
+        #cardImg { width: 260px; }
       }
     </style>
   </head>
@@ -702,22 +161,10 @@
       <canvas id="gl"></canvas>
       <div id="flash"></div>
       <header>
-        <div class="brand">
-          <img class="mark" src="img/logo_mark.png" alt="" /><img
-            src="img/logo_word.png"
-            alt="STARK SEIN"
-          />
-        </div>
+        <div class="brand"><img class="mark" src="img/logo_mark.png" alt="" /><img src="img/logo_word.png" alt="STARK SEIN" /></div>
         <div style="display: flex; gap: 8px; align-items: center">
           <span class="step" id="stepLabel">Build Your Own</span>
-          <button
-            class="icon-btn"
-            id="sndBtn"
-            title="소리 켜기/끄기"
-            aria-label="소리"
-          >
-            🔊
-          </button>
+          <button class="icon-btn" id="sndBtn" title="소리 켜기/끄기" aria-label="소리">🔊</button>
         </div>
       </header>
 
@@ -725,87 +172,58 @@
         <div class="hero">
           <div class="eyebrow">STARK SEIN · BUILD YOUR OWN</div>
           <h1>캐리어 <em>공방</em></h1>
-          <p class="lead">
-            스탁사인 캐리어 부품을 하나씩 골라 설계하고, 조립까지 직접 해
-            보세요. 완성 카드를 스토리에 올리면 이벤트 응모 완료!
-          </p>
-          <div class="steps">
-            <span><b>1</b>설계</span><span><b>2</b>조립</span
-            ><span><b>3</b>완성 카드</span>
-          </div>
-          <button class="btn" id="startBtn">설계 시작하기</button>
+          <p class="lead">타프·벌컨·톨디·파비스 중 하나를 골라, 쉘부터 프레임·바퀴·핸들·잠금장치까지 공정 순서대로 직접 조립해 보세요. 완성 카드를 스토리에 올리면 이벤트 응모 완료!</p>
+          <div class="steps"><span><b>1</b>모델 고르기</span><span><b>2</b>5공정 조립</span><span><b>3</b>완성 카드</span></div>
+          <button class="btn" id="startBtn">모델 고르러 가기</button>
         </div>
       </section>
 
-      <section class="screen" id="design">
+      <section class="screen" id="pick">
         <div class="sheet">
-          <div class="tabs" id="tabs"></div>
-          <div class="opts" id="opts"></div>
-          <div class="evidence" id="evidence"></div>
+          <div class="sh-title"><b id="pickName">벌컨</b><span class="en" id="pickEn">VULCAN</span><span class="tag" id="pickTag"></span></div>
+          <div class="models" id="models"></div>
+          <div class="rowlbl">색상</div>
+          <div class="opts" id="colors"></div>
+          <div class="rowlbl">사이즈</div>
+          <div class="opts" id="sizes"></div>
+          <div class="evidence" id="pickInfo"></div>
           <div class="row">
-            <div class="hint" id="designHint">
-              한 손가락으로 돌리고, 두 손가락으로 확대해 보세요
-            </div>
-            <div style="display: flex; gap: 8px">
-              <button class="btn ghost sm" id="randomBtn">랜덤</button
-              ><button class="btn sm" id="toAssembleBtn">
-                조립하러 가기 →
-              </button>
-            </div>
+            <div class="hint">한 손가락으로 돌리고, 두 손가락으로 확대해 보세요</div>
+            <div style="display: flex; gap: 8px"><button class="btn ghost sm" id="randomBtn">랜덤</button><button class="btn sm" id="toAssembleBtn">조립 시작 →</button></div>
           </div>
         </div>
       </section>
 
       <section class="screen" id="assemble">
         <div class="hud">
-          <div class="pill">
-            <span class="t" id="timer">00:00</span
-            ><span class="m" id="mistakes">실수 0</span>
-          </div>
-          <div class="pill">
-            <span class="m" id="progText">0 / 12</span
-            ><span class="progress"><i id="progBar"></i></span>
-          </div>
+          <div class="pill"><span class="t" id="timer">00:00</span><span class="m" id="mistakes">실수 0</span></div>
+          <div class="pill"><span class="m" id="progText">공정 1 / 5</span><span class="progress"><i id="progBar"></i></span></div>
         </div>
+        <div id="stageBanner"><div class="k" id="bannerK">공정 1 / 5</div><div class="n" id="bannerN">외관</div><div class="s" id="bannerS"></div></div>
         <div class="tray">
-          <div class="title">
-            <span><b>부품함</b> · 부품을 끌어서 빛나는 자리에 놓으세요</span
-            ><span id="trayLeft"></span>
-          </div>
+          <div class="title"><span><b id="trayStage">공정 1 · 외관</b> · 부품을 끌어 빛나는 자리에 놓으세요</span><span class="stg" id="trayStg"></span></div>
           <div class="chips" id="chips"></div>
         </div>
       </section>
 
       <section class="screen" id="result">
-        <div class="wrap">
-          <h2>나만의 캐리어 <em>완성!</em></h2>
+        <div class="rsheet">
+          <h2>조립 <em>완료!</em></h2>
           <p class="sub" id="resultSub"></p>
           <img id="cardImg" alt="완성 카드" />
           <div class="actions">
-            <button class="btn" id="saveBtn">카드 저장</button>
-            <button class="btn ghost" id="shareBtn">공유</button>
-            <button class="btn ghost" id="againBtn">다시 만들기</button>
+            <button class="btn sm" id="saveBtn">카드 저장</button>
+            <button class="btn ghost sm" id="shareBtn">공유</button>
+            <button class="btn ghost sm" id="openBtn">열어보기</button>
+            <button class="btn ghost sm" id="againBtn">다시 만들기</button>
           </div>
-          <div class="howto">
-            <b>응모 방법</b> ① 카드를 저장하거나 캡처 ② 인스타 스토리에 올리고
-            <b>@starksein_travels</b> 태그 ③ 끝! 당첨은 완주자 중 추첨이에요.
-            자세한 기간·경품은 프로필을 확인해 주세요.
-          </div>
+          <div class="howto"><b>응모 방법</b> ① 카드를 저장하거나 캡처 ② 인스타 스토리에 올리고 <b>@starksein_travels</b> 태그 ③ 끝! 당첨은 완주자 중 추첨이에요. 자세한 기간·경품은 프로필을 확인해 주세요.</div>
         </div>
       </section>
 
       <div id="toast"></div>
       <div id="loading"><div class="sp"></div></div>
-      <div id="nogl">
-        <div>
-          <h2 style="font-family: &quot;Black Han Sans&quot;">
-            3D를 열 수 없어요
-          </h2>
-          <p style="color: var(--muted)">
-            최신 크롬·사파리 브라우저에서 열어 주세요.
-          </p>
-        </div>
-      </div>
+      <div id="nogl"><div><h2 style="font-family: 'Black Han Sans'">3D를 열 수 없어요</h2><p style="color: var(--muted)">최신 크롬·사파리 브라우저에서 열어 주세요.</p></div></div>
     </div>
 
     <script type="module">
@@ -813,242 +231,78 @@
       import { OrbitControls } from "three/addons/controls/OrbitControls.js";
       import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
       import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      import { Reflector } from "three/addons/objects/Reflector.js";
+      import * as BGU from "three/addons/utils/BufferGeometryUtils.js";
 
-      /* ───────────── 데이터 ───────────── */
-      // 색상 이름은 실제 판매 색상 이름 그대로 (이카운트 품목표 2026-12-09). 색 값은 화면용 근사치예요.
-      const COLORS = [
-        { id: "moonstone", name: "문스톤 실버", hex: 0xc7cbd1, fam: "silver" },
-        { id: "pearl", name: "펄 그레이", hex: 0x9da2a8, fam: "gray" },
-        { id: "topaz", name: "토파즈 블랙", hex: 0x202327, fam: "black" },
-        { id: "opal", name: "오팔 화이트", hex: 0xf2f1ec, fam: "white" },
-        { id: "garnetgreen", name: "가넷 그린", hex: 0x2e5c49, fam: "green" },
-        { id: "peridot", name: "페리도트 레몬", hex: 0xd8d44e, fam: "yellow" },
-        { id: "emerald", name: "다크 에메랄드", hex: 0x1d4a43, fam: "green" },
-        { id: "spinel", name: "스피넬 그레이", hex: 0x5f6368, fam: "gray" },
-        {
-          id: "rhinestone",
-          name: "라인 스톤 실버",
-          hex: 0xd5d8dc,
-          fam: "silver",
-        },
-        { id: "garnetblack", name: "가넷 블랙", hex: 0x2b2124, fam: "black" },
-        { id: "slickwhite", name: "슬릭 화이트", hex: 0xf7f7f4, fam: "white" },
-        { id: "highend", name: "하이엔드 실버", hex: 0xb4b9c0, fam: "silver" },
-        { id: "stonegray", name: "스톤 그레이", hex: 0x7d8186, fam: "gray" },
-        { id: "carmen", name: "카르멘 블랙", hex: 0x17181b, fam: "black" },
-        { id: "blacklabel", name: "블랙 라벨", hex: 0x0d0e10, fam: "black" },
-      ];
-      const CATALOG = {
-        톨디: {
-          en: "TOLDI",
-          colors: {
-            "토파즈 블랙": [20, 26, 32],
-            "오팔 화이트": [20, 32],
-            "문스톤 실버": [20, 26, 30, 32],
-            "펄 그레이": [20, 26, 30],
-            "다크 에메랄드": [20, 26],
-          },
-        },
+      /* ───────────── 데이터 (2026-12-10 스탁사인 공식몰·스마트스토어 사진 기준, 색 값은 화면용 근사치) ───────────── */
+      const COLORS = {
+        "문스톤 실버": { hex: 0xc9ccd0, metal: true, fam: "silver" },
+        "펄 그레이": { hex: 0x4a4d52, metal: true, fam: "gray" },
+        "토파즈 블랙": { hex: 0x1f2125, metal: false, fam: "black" },
+        "블랙 라벨": { hex: 0x151619, metal: false, fam: "black" },
+        "오팔 화이트": { hex: 0xefece3, metal: false, fam: "white" },
+        "가넷 그린": { hex: 0x4f8a57, metal: false, fam: "green" },
+        "다크 에메랄드": { hex: 0x2f5b5a, metal: false, fam: "green" },
+        "페리도트 레몬": { hex: 0xd6dba6, metal: false, fam: "yellow" },
+      };
+      // dims: 인치 → [가로 W, 전체 높이 H, 폭 D] cm (공식몰 표기)
+      const MODELS = {
         벌컨: {
-          en: "VULCAN",
-          colors: {
-            "문스톤 실버": [18, 20, 24, 26, 28],
-            "토파즈 블랙": [18, 20, 24, 26, 28],
-            "펄 그레이": [20, 28],
-            "페리도트 레몬": [20, 24, 26, 28],
-            "가넷 그린": [20, 24, 26, 28],
-          },
+          en: "VULCAN", type: "zip", use: "일상·쇼핑 여행용 지퍼형",
+          tag: "세로 플루트 쉘 · 확장 지퍼 · 오렌지 그립 커버 · 3단 트롤리 · 사이드 TSA",
+          colors: { "문스톤 실버": [18, 20, 24, 26, 28], "토파즈 블랙": [18, 20, 24, 26, 28], "펄 그레이": [20, 28], "페리도트 레몬": [20, 24, 26, 28], "가넷 그린": [20, 24, 26, 28] },
+          dims: { 18: [42, 47, 24.5], 20: [35, 55, 25], 24: [42, 67, 28], 26: [47, 72, 29], 28: [49, 74.5, 30.5] },
+          parts: "쉘 2 · 지퍼 띠 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
-        샤힌: {
-          en: "SHAHIN",
-          colors: {
-            "라인 스톤 실버": [20, 24],
-            "스피넬 그레이": [20, 24, 26],
-            "가넷 블랙": [20, 24, 26],
-          },
-        },
-        아덴트: {
-          en: "ARDENT",
-          colors: {
-            "슬릭 화이트": [24, 28, 30],
-            "하이엔드 실버": [24, 30],
-            "스톤 그레이": [24, 28, 30],
-            "카르멘 블랙": [24, 28, 30],
-          },
+        톨디: {
+          en: "TOLDI", type: "frame", use: "가족·장기 여행 금고형",
+          tag: "둥근 세로 리브 · 리벳 알루미늄 프레임 · 삼각 코너 가드 · 사이드 TSA 2개 · 4단 트롤리",
+          colors: { "토파즈 블랙": [20, 26, 32], "오팔 화이트": [20, 32], "문스톤 실버": [20, 26, 30, 32], "펄 그레이": [20, 26, 30], "다크 에메랄드": [20, 26] },
+          dims: { 20: [35, 57.5, 25], 26: [41, 67.5, 33], 30: [42.5, 76, 36.5], 32: [43.5, 81, 37.5] },
+          parts: "쉘 2 · 프레임 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
         파비스: {
-          en: "PAVISE",
-          colors: {
-            "문스톤 실버": [20, 24, 28],
-            "펄 그레이": [20, 24],
-            "토파즈 블랙": [20, 24, 28],
-            "페리도트 레몬": [20, 24, 28],
-          },
+          en: "PAVISE", type: "frame", use: "각지고 묵직한 프레임형",
+          tag: "굵고 깊은 세로 플루트 · 리벳 프레임 · 플랫 TSA 2개 · 옆면 명판 · 블록 패턴 옆면",
+          colors: { "문스톤 실버": [20, 24, 28], "펄 그레이": [20, 24], "토파즈 블랙": [20, 24, 28], "페리도트 레몬": [20, 24, 28] },
+          dims: { 20: [36, 55.5, 24.5], 24: [42.5, 65, 25], 28: [48, 74.5, 28.5] },
+          parts: "쉘 2 · 프레임 · 코너 가드 2 · 바퀴 4 · 핸들 3 · 잠금·마감 3",
         },
         타프: {
-          en: "TOPF",
-          colors: {
-            "문스톤 실버": [20],
-            "펄 그레이": [20],
-            "페리도트 레몬": [20],
-            "블랙 라벨": [20],
-          },
+          en: "TOPF", type: "top", use: "파일럿·승무원 탑오픈 기내용",
+          tag: "위로 열리는 뚜껑 · 2줄 리벳 알루미늄 띠 · 앞면 TSA 래치 2개 · 블록 리브 · 3단 트롤리",
+          colors: { "문스톤 실버": [20], "펄 그레이": [20], "페리도트 레몬": [20], "블랙 라벨": [20] },
+          dims: { 20: [49, 41, 27.5] },
+          parts: "바디·뚜껑 · 알루미늄 띠 · 코너 가드 2 · 바퀴 4 · 핸들 2 · 래치 2 · 배지",
         },
       };
-      const SIZES = [18, 20, 24, 26, 28, 30, 32];
-      const SIZE_DESC = {
-        18: "기내용 · 1박",
-        20: "기내용 · 2~3박",
-        24: "위탁 · 3~5박",
-        26: "위탁 · 5~7박",
-        28: "위탁 · 일주일+",
-        30: "대용량 · 장기",
-        32: "대용량 · 가족",
-      };
-      const GROUPS = [
-        {
-          id: "shell",
-          name: "쉘",
-          opts: [
-            { id: "stripe", name: "스트라이프", ds: "세로 리브로 단단한 인상" },
-            { id: "smooth", name: "스무스", ds: "매끈하게 빛나는 쉘" },
-            { id: "cube", name: "큐브", ds: "각진 박스형 대용량" },
-          ],
-        },
-        {
-          id: "size",
-          name: "사이즈",
-          opts: SIZES.map((s) => ({
-            id: String(s),
-            name: s + "인치",
-            ds: SIZE_DESC[s],
-            big: s,
-          })),
-        },
-        {
-          id: "color",
-          name: "색상",
-          opts: COLORS.map((c) => ({
-            id: c.id,
-            name: c.name,
-            sw: c.hex,
-            ds: "",
-          })),
-        },
-        {
-          id: "frame",
-          name: "여닫이",
-          opts: [
-            { id: "zip", name: "지퍼", ds: "가볍고 익숙한 지퍼형" },
-            { id: "alu", name: "알루미늄 프레임", ds: "지퍼 없는 프레임 잠금" },
-          ],
-        },
-        {
-          id: "wheel",
-          name: "바퀴",
-          opts: [
-            { id: "double", name: "더블 스피너", ds: "바퀴 8개로 부드럽게" },
-            { id: "single", name: "싱글 스피너", ds: "가볍고 날렵하게" },
-            { id: "wide", name: "와이드", ds: "넓은 바퀴로 안정감" },
-          ],
-        },
-        {
-          id: "handle",
-          name: "핸들",
-          opts: [
-            { id: "h2", name: "2단 알루미늄", ds: "짧고 단단한 2단" },
-            { id: "h3", name: "3단 알루미늄", ds: "길게 뽑는 3단" },
-          ],
-        },
-        {
-          id: "corner",
-          name: "코너",
-          opts: [
-            { id: "black", name: "블랙 프로텍터", ds: "모서리 보강" },
-            { id: "metal", name: "메탈 프로텍터", ds: "금속 느낌 보강" },
-            { id: "none", name: "없음", ds: "깔끔한 모서리" },
-          ],
-        },
-        {
-          id: "lock",
-          name: "잠금",
-          opts: [
-            { id: "dual", name: "듀얼 TSA", ds: "지퍼 2개를 한 번에" },
-            { id: "single", name: "싱글 TSA", ds: "작고 가볍게" },
-          ],
-        },
-        {
-          id: "pocket",
-          name: "앞포켓",
-          opts: [
-            { id: "none", name: "없음", ds: "매끈한 앞면" },
-            { id: "front", name: "앞포켓", ds: "노트북·서류 바로 꺼내기" },
-          ],
-        },
+      const SIZE_DESC = { 18: "기내용 · 1~2박", 20: "기내용 · 2~3박", 24: "위탁 · 3~5박", 26: "위탁 · 5~7박", 28: "위탁 · 일주일+", 30: "대용량 · 장기", 32: "대용량 · 가족" };
+      const STAGES = [
+        { id: "shell", name: "외관", sub: "쉘을 작업대에 올려요", icon: "shell" },
+        { id: "frame", name: "프레임 · 코너", sub: "둘레를 두르고 모서리를 보강해요", icon: "band" },
+        { id: "wheel", name: "바퀴", sub: "더블 휠 4개를 끼워요", icon: "wheel" },
+        { id: "handle", name: "핸들", sub: "트롤리와 손잡이를 달아요", icon: "handle" },
+        { id: "lock", name: "잠금 · 마감", sub: "TSA 잠금과 명판으로 마무리", icon: "lock" },
       ];
-      const EVIDENCE = {
-        shell: "스탁사인 전 라인은 폴리카보네이트(PC) 100% 쉘이에요.",
-        size: "인치는 캐리어 높이 기준이에요. 기내 반입 기준은 항공사마다 달라요.",
-        color: "색상 이름은 실제 판매 색상(광물 이름 체계)에서 가져왔어요.",
-        frame: "톨디 라인은 지퍼 없는 알루미늄 프레임이에요.",
-        wheel: "스탁사인 바퀴는 TPE+나일론 저소음 바퀴예요.",
-        handle: "핸들 단수는 게임용 구분이에요.",
-        corner: "코너 프로텍터는 모서리를 보강하는 부품이에요.",
-        lock: "듀얼 TSA 잠금장치: 공항 보안 검색에서 열 수 있는 자물쇠예요.",
-        pocket: "앞포켓은 샤힌·타프 20인치처럼 자주 꺼내는 물건용이에요.",
-      };
-      const NAME = (g, id) =>
-        (GROUPS.find((x) => x.id === g).opts.find((o) => o.id === id) || {})
-          .name || id;
-      const DEMO = new URLSearchParams(location.search).get("demo") === "1";
-
-      let state = {
-        shell: "stripe",
-        size: "24",
-        color: "moonstone",
-        frame: "zip",
-        wheel: "double",
-        handle: "h2",
-        corner: "black",
-        lock: "dual",
-        pocket: "none",
-      };
+      const Q = new URLSearchParams(location.search);
+      const DEMO = Q.get("demo") === "1", LITE = Q.get("lite") === "1";
+      let state = { model: "벌컨", color: "가넷 그린", size: 26 };
 
       /* ───────────── 소리 (합성) ───────────── */
-      let AC = null,
-        soundOn = true,
-        tapped = false;
+      let AC = null, soundOn = true, tapped = false;
       addEventListener("pointerdown", () => (tapped = true), { once: true });
       function ac() {
-        if (!AC) {
-          try {
-            AC = new (window.AudioContext || window.webkitAudioContext)();
-          } catch (e) {
-            AC = null;
-          }
-        }
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
         if (AC && AC.state === "suspended") AC.resume();
         return AC;
       }
-      function tone(
-        f,
-        dur = 0.12,
-        type = "sine",
-        gain = 0.18,
-        when = 0,
-        slide = 0,
-      ) {
+      function tone(f, dur = 0.12, type = "sine", gain = 0.18, when = 0, slide = 0) {
         const c = ac();
         if (!c || !soundOn) return;
-        const o = c.createOscillator(),
-          g = c.createGain();
+        const o = c.createOscillator(), g = c.createGain();
         o.type = type;
         o.frequency.setValueAtTime(f, c.currentTime + when);
-        if (slide)
-          o.frequency.exponentialRampToValueAtTime(
-            Math.max(30, f + slide),
-            c.currentTime + when + dur,
-          );
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), c.currentTime + when + dur);
         g.gain.setValueAtTime(0.0001, c.currentTime + when);
         g.gain.exponentialRampToValueAtTime(gain, c.currentTime + when + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + when + dur);
@@ -1058,1100 +312,812 @@
       }
       const SFX = {
         tap: () => tone(880, 0.06, "triangle", 0.08),
-        pick: () => {
-          tone(520, 0.09, "triangle", 0.12);
-          tone(780, 0.12, "sine", 0.1, 0.05);
-        },
-        snap: () => {
-          tone(660, 0.08, "square", 0.06);
-          tone(990, 0.16, "sine", 0.16, 0.04);
-          tone(1320, 0.22, "sine", 0.12, 0.1);
-          if (tapped && navigator.vibrate) navigator.vibrate(25);
-        },
-        bad: () => {
-          tone(180, 0.18, "sawtooth", 0.12, 0, -60);
-          if (tapped && navigator.vibrate) navigator.vibrate([40, 40, 40]);
-        },
-        done: () => {
-          [523, 659, 784, 1047, 1319].forEach((f, i) =>
-            tone(f, 0.35, "sine", 0.14, i * 0.09),
-          );
-          tone(2093, 0.6, "sine", 0.08, 0.5);
-        },
+        pick: () => { tone(520, 0.09, "triangle", 0.12); tone(780, 0.12, "sine", 0.1, 0.05); },
+        snap: () => { tone(660, 0.08, "square", 0.06); tone(990, 0.16, "sine", 0.16, 0.04); tone(1320, 0.22, "sine", 0.12, 0.1); if (tapped && navigator.vibrate) navigator.vibrate(25); },
+        clank: () => { tone(220, 0.12, "square", 0.08, 0, -80); tone(440, 0.2, "triangle", 0.1, 0.03); },
+        bad: () => { tone(180, 0.18, "sawtooth", 0.12, 0, -60); if (tapped && navigator.vibrate) navigator.vibrate([40, 40, 40]); },
+        stage: () => { [659, 880, 1175].forEach((f, i) => tone(f, 0.22, "sine", 0.13, i * 0.1)); },
+        done: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.35, "sine", 0.14, i * 0.09)); tone(2093, 0.6, "sine", 0.08, 0.5); },
         whoosh: () => tone(300, 0.25, "sine", 0.06, 0, 900),
+        open: () => { tone(240, 0.3, "sine", 0.07, 0, 500); tone(1200, 0.08, "square", 0.05, 0.32); },
       };
 
       /* ───────────── 3D 기본 ───────────── */
       const canvas = document.getElementById("gl");
       let renderer;
       try {
-        renderer = new THREE.WebGLRenderer({
-          canvas,
-          antialias: true,
-          alpha: true,
-          preserveDrawingBuffer: true,
-          powerPreference: "high-performance",
-        });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
       } catch (e) {
         document.getElementById("nogl").style.display = "grid";
         document.getElementById("loading").style.display = "none";
         throw e;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(DPR);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.95;
+      renderer.toneMappingExposure = 1.0;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.localClippingEnabled = true;
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-      const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
+      const camera = new THREE.PerspectiveCamera(30, 1, 1, 3000);
       const controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
       controls.dampingFactor = 0.08;
       controls.enablePan = false;
-      controls.minPolarAngle = 0.75;
-      controls.maxPolarAngle = 1.55;
+      controls.minPolarAngle = 0.6;
+      controls.maxPolarAngle = 1.52;
       controls.rotateSpeed = 0.8;
       controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.9;
+      controls.autoRotateSpeed = 0.8;
 
-      const key = new THREE.DirectionalLight(0xfff4e0, 2.2);
-      key.position.set(60, 120, 80);
+      const key = new THREE.DirectionalLight(0xfff9f2, 2.3);
+      key.position.set(70, 130, 90);
       key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      key.shadow.bias = -0.0005;
-      key.shadow.normalBias = 0.6;
-      key.shadow.radius = 6;
+      key.shadow.mapSize.set(LITE ? 1024 : 2048, LITE ? 1024 : 2048);
+      key.shadow.bias = -0.0004;
+      key.shadow.normalBias = 0.5;
+      key.shadow.radius = 5;
+      key.shadow.camera.left = key.shadow.camera.bottom = -120;
+      key.shadow.camera.right = key.shadow.camera.top = 120;
+      key.shadow.camera.far = 600;
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0xd9a85c, 0.9);
-      rim.position.set(-80, 60, -70);
+      const fill = new THREE.DirectionalLight(0xcfe0ff, 0.7);
+      fill.position.set(-90, 60, 40);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xd9a85c, 1.0);
+      rim.position.set(-60, 80, -110);
       scene.add(rim);
-      scene.add(new THREE.HemisphereLight(0xdfe6f0, 0x1a1a1a, 0.6));
+      scene.add(new THREE.HemisphereLight(0xdfe6f0, 0x15161a, 0.55));
 
-      const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(160, 64),
-        new THREE.ShadowMaterial({ opacity: 0.42 }),
-      );
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      scene.add(floor);
-      const floorGlowTex = (() => {
-        const c = document.createElement("canvas");
-        c.width = c.height = 256;
+      // 바닥: 거울 반사(연하게) + 그림자 + 금빛 글로우
+      let mirror = null;
+      if (!LITE) {
+        mirror = new Reflector(new THREE.PlaneGeometry(600, 600), { clipBias: 0.003, textureWidth: 1024, textureHeight: 1024, color: 0x6a6c70 });
+        mirror.rotation.x = -Math.PI / 2;
+        mirror.position.y = -0.05;
+        scene.add(mirror);
+      }
+      const veilTex = (() => {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
+        const g = c.getContext("2d");
+        const r = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+        r.addColorStop(0, "rgba(12,13,16,.72)"); r.addColorStop(0.55, "rgba(12,13,16,.9)"); r.addColorStop(1, "rgba(12,13,16,1)");
+        g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      })();
+      const veil = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshBasicMaterial({ map: veilTex, transparent: true, depthWrite: false, opacity: mirror ? 1 : 0 }));
+      veil.rotation.x = -Math.PI / 2; veil.position.y = -0.02; veil.renderOrder = 1; scene.add(veil);
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(240, 64), new THREE.ShadowMaterial({ opacity: 0.5 }));
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.renderOrder = 2; scene.add(floor);
+      const glowTex = (() => {
+        const c = document.createElement("canvas"); c.width = c.height = 256;
         const g = c.getContext("2d");
         const r = g.createRadialGradient(128, 128, 10, 128, 128, 128);
-        r.addColorStop(0, "rgba(217,168,92,.22)");
-        r.addColorStop(0.5, "rgba(217,168,92,.06)");
-        r.addColorStop(1, "rgba(217,168,92,0)");
-        g.fillStyle = r;
-        g.fillRect(0, 0, 256, 256);
-        const t = new THREE.CanvasTexture(c);
-        t.colorSpace = THREE.SRGBColorSpace;
-        return t;
+        r.addColorStop(0, "rgba(217,168,92,.2)"); r.addColorStop(0.5, "rgba(217,168,92,.05)"); r.addColorStop(1, "rgba(217,168,92,0)");
+        g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
       })();
-      const glow = new THREE.Mesh(
-        new THREE.PlaneGeometry(220, 220),
-        new THREE.MeshBasicMaterial({
-          map: floorGlowTex,
-          transparent: true,
-          depthWrite: false,
-        }),
-      );
-      glow.rotation.x = -Math.PI / 2;
-      glow.position.y = 0.05;
-      scene.add(glow);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+      glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06; glow.renderOrder = 3; scene.add(glow);
+      // 작업대 링 (조립 중에만)
+      const bench = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 96), new THREE.MeshBasicMaterial({ color: 0xd9a85c, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+      bench.rotation.x = -Math.PI / 2; bench.position.y = 0.12; bench.renderOrder = 4; bench.visible = false; scene.add(bench);
 
-      const logoTex = new THREE.TextureLoader().load(
-        "img/logo_mark.png",
-        (t) => {
-          t.colorSpace = THREE.SRGBColorSpace;
-        },
-      );
+      const texLoader = new THREE.TextureLoader();
+      const logoTex = texLoader.load("img/logo_mark.png", (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+      const logoWord = new Image(); logoWord.src = "img/logo_word.png";
+      const logoMark = new Image(); logoMark.src = "img/logo_mark.png";
+      // 명판 텍스처: 은색 판 위에 세로로 돌린 워드마크
+      let plateTex = null;
+      function makePlateTex() {
+        const c = document.createElement("canvas"); c.width = 128; c.height = 640;
+        const g = c.getContext("2d");
+        const lg = g.createLinearGradient(0, 0, 128, 0);
+        lg.addColorStop(0, "#b9bdc3"); lg.addColorStop(0.5, "#e4e7ea"); lg.addColorStop(1, "#aeb3b9");
+        g.fillStyle = lg; g.fillRect(0, 0, 128, 640);
+        if (logoWord.complete && logoWord.naturalWidth) {
+          g.save(); g.translate(64, 320); g.rotate(-Math.PI / 2);
+          const lw = 440, lh = (lw * logoWord.naturalHeight) / logoWord.naturalWidth;
+          g.globalAlpha = 0.85; g.drawImage(logoWord, -lw / 2, -lh / 2, lw, lh); g.restore();
+        }
+        [40, 600].forEach((y) => { g.fillStyle = "#777b80"; g.beginPath(); g.arc(64, y, 6, 0, Math.PI * 2); g.fill(); });
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      }
+      logoWord.onload = () => { plateTex = makePlateTex(); plateMats.forEach((m) => { m.map = plateTex; m.needsUpdate = true; }); };
+      const plateMats = [];
+      // 오렌지 그립 커버 텍스처 (검정 "Stark sein" 글자)
+      const orangeTex = (() => {
+        const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+        const g = c.getContext("2d");
+        g.fillStyle = "#f05a23"; g.fillRect(0, 0, 256, 128);
+        g.fillStyle = "#1a1a1a"; g.font = "italic 600 44px 'Cormorant Garamond', Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("Stark sein", 128, 66);
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+      })();
 
       /* ───────────── 재질 ───────────── */
+      const matCache = new Map();
       const MAT = {
-        shell: (hex) =>
-          new THREE.MeshPhysicalMaterial({
-            color: hex,
-            metalness: 0.18,
-            roughness: 0.32,
-            clearcoat: 1,
-            clearcoatRoughness: 0.12,
-            envMapIntensity: 1.1,
-          }),
-        shellDark: (hex) => {
-          const c = new THREE.Color(hex).multiplyScalar(0.82);
-          return new THREE.MeshPhysicalMaterial({
-            color: c,
-            metalness: 0.18,
-            roughness: 0.38,
-            clearcoat: 0.8,
-            clearcoatRoughness: 0.2,
-          });
+        shell: (hex, metal, clip) => {
+          const m = new THREE.MeshPhysicalMaterial({ color: metal ? new THREE.Color(hex).multiplyScalar(0.8) : hex, metalness: metal ? 0.85 : 0.1, roughness: metal ? 0.3 : 0.34, clearcoat: metal ? 0.35 : 1, clearcoatRoughness: 0.16, envMapIntensity: metal ? 1.0 : 1.15, side: clip ? THREE.DoubleSide : THREE.FrontSide });
+          if (clip) { m.clippingPlanes = [clip]; m.clipShadows = true; }
+          return m;
         },
-        alu: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0xcfd3d8,
-            metalness: 1,
-            roughness: 0.22,
-            envMapIntensity: 1.3,
-          }),
-        aluDark: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0x9a9fa6,
-            metalness: 1,
-            roughness: 0.3,
-          }),
-        black: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0x15161a,
-            metalness: 0.2,
-            roughness: 0.55,
-          }),
-        rubber: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0x101114,
-            metalness: 0,
-            roughness: 0.8,
-          }),
-        zipper: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0x2a2c31,
-            metalness: 0.35,
-            roughness: 0.5,
-          }),
-        gold: () =>
-          new THREE.MeshStandardMaterial({
-            color: 0xd9a85c,
-            metalness: 1,
-            roughness: 0.28,
-          }),
+        plastic: (hex) => { const k = "p" + hex; if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color: hex, metalness: 0.08, roughness: 0.5 })); return matCache.get(k); },
+        alu: () => { if (!matCache.has("alu")) matCache.set("alu", new THREE.MeshStandardMaterial({ color: 0xd4d8dc, metalness: 1, roughness: 0.24, envMapIntensity: 1.35 })); return matCache.get("alu"); },
+        aluDark: () => { if (!matCache.has("ad")) matCache.set("ad", new THREE.MeshStandardMaterial({ color: 0x8f949b, metalness: 1, roughness: 0.34 })); return matCache.get("ad"); },
+        black: () => { if (!matCache.has("bk")) matCache.set("bk", new THREE.MeshStandardMaterial({ color: 0x1a1b1e, metalness: 0.25, roughness: 0.5 })); return matCache.get("bk"); },
+        rubber: () => { if (!matCache.has("rb")) matCache.set("rb", new THREE.MeshStandardMaterial({ color: 0x121316, metalness: 0, roughness: 0.85 })); return matCache.get("rb"); },
+        zipper: () => { if (!matCache.has("zp")) matCache.set("zp", new THREE.MeshStandardMaterial({ color: 0x2a2c31, metalness: 0.3, roughness: 0.62 })); return matCache.get("zp"); },
+        fabric: () => { if (!matCache.has("fb")) matCache.set("fb", new THREE.MeshStandardMaterial({ color: 0x2b2d33, metalness: 0, roughness: 0.95, side: THREE.BackSide })); return matCache.get("fb"); },
+        fabric2: () => { if (!matCache.has("fb2")) matCache.set("fb2", new THREE.MeshStandardMaterial({ color: 0x3a3d44, metalness: 0, roughness: 0.92 })); return matCache.get("fb2"); },
+        mesh: () => { if (!matCache.has("ms")) matCache.set("ms", new THREE.MeshStandardMaterial({ color: 0x55585f, metalness: 0, roughness: 0.9, transparent: true, opacity: 0.7 })); return matCache.get("ms"); },
+        orange: () => { if (!matCache.has("or")) matCache.set("or", new THREE.MeshStandardMaterial({ map: orangeTex, color: 0xffffff, metalness: 0, roughness: 0.55 })); return matCache.get("or"); },
+        red: () => { if (!matCache.has("rd")) matCache.set("rd", new THREE.MeshStandardMaterial({ color: 0xd12b2b, metalness: 0.2, roughness: 0.4 })); return matCache.get("rd"); },
+        gold: () => { if (!matCache.has("gd")) matCache.set("gd", new THREE.MeshStandardMaterial({ color: 0xd9a85c, metalness: 1, roughness: 0.28 })); return matCache.get("gd"); },
+        plate: () => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, map: plateTex }); plateMats.push(m); return m; },
       };
-      function rbox(w, h, d, r, seg = 5) {
-        return new RoundedBoxGeometry(
-          w,
-          h,
-          d,
-          seg,
-          Math.min(r, w / 2, h / 2, d / 2),
-        );
-      }
+      function rbox(w, h, d, r, seg = 4) { return new RoundedBoxGeometry(w, h, d, seg, Math.max(0.05, Math.min(r, w / 2, h / 2, d / 2))); }
       function mesh(geo, mat, x = 0, y = 0, z = 0) {
         const m = new THREE.Mesh(geo, mat);
         m.position.set(x, y, z);
-        m.castShadow = true;
-        m.receiveShadow = true;
+        m.castShadow = true; m.receiveShadow = true;
         return m;
+      }
+      function cyl(r, h, mat, x, y, z, axis = "y", seg = 24) {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+        if (axis === "x") m.rotation.z = Math.PI / 2; else if (axis === "z") m.rotation.x = Math.PI / 2;
+        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+        return m;
+      }
+      // 리브 여러 개를 한 덩어리로 (드로우콜 절약)
+      function ribs(list, mat) {
+        const geos = list.map(([w, h, d, x, y, z, r]) => { const g = rbox(w, h, d, r == null ? Math.min(w, h, d) * 0.45 : r, 2); g.translate(x, y, z); return g; });
+        if (!geos.length) return null;
+        const g = BGU.mergeGeometries(geos, false);
+        geos.forEach((x) => x.dispose());
+        const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true;
+        return m;
+      }
+      // 리벳 (인스턴스)
+      function rivets(points, r = 0.34) {
+        const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 10, 8), MAT.aluDark(), points.length);
+        const o = new THREE.Object3D();
+        points.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+        im.castShadow = false;
+        return im;
+      }
+      function lineOf(a, b, step) { // a→b 를 step 간격으로
+        const pts = [], d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(d / step));
+        for (let i = 0; i <= n; i++) { const k = i / n; pts.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]); }
+        return pts;
+      }
+      // TSA 래치 (프레임형): 판 + 레버 + 다이얼창 + 빨간 TSA 마크. dir = 바깥쪽 축 ('x' 오른쪽 옆면, 'z' 앞면)
+      function latch(dir) {
+        const g = new THREE.Group();
+        const plate = mesh(rbox(0.9, 5.0, 6.4, 0.5, 2), MAT.alu(), 0.45, 0, 0);
+        const lever = mesh(rbox(0.7, 3.0, 4.2, 0.45, 2), MAT.aluDark(), 1.15, 0.3, 0);
+        const win = mesh(rbox(0.25, 1.1, 1.9, 0.1, 1), MAT.black(), 1.55, -0.3, 0.6);
+        const tsa = mesh(rbox(0.2, 0.7, 0.7, 0.05, 1), MAT.red(), 1.6, -0.3, -1.0);
+        tsa.rotation.x = Math.PI / 4;
+        g.add(plate, lever, win, tsa);
+        if (dir === "z") g.rotation.y = -Math.PI / 2; // +x 방향을 +z 로
+        return g;
+      }
+      // 더블 휠 캐스터: 하우징 + 바퀴 2개 + 허브캡(로고)
+      function caster(wr, hubHex, housingMat) {
+        const g = new THREE.Group();
+        g.add(mesh(rbox(6.6, 4.4, 6.6, 1.5, 3), housingMat, 0, -2.0, 0));
+        const wy = -wr - 1.4; // 바퀴 중심이 바닥에서 wr 높이가 되도록
+        g.add(mesh(rbox(5.4, 3.2, 2.4, 0.8, 2), MAT.black(), 0, wy + 1.6, 0));
+        [-1.75, 1.75].forEach((dx) => {
+          const w = cyl(wr, 1.5, MAT.rubber(), dx, wy, 0, "x", 32);
+          const hub = cyl(wr * 0.58, 1.6, MAT.plastic(hubHex), dx, w.position.y, 0, "x", 24);
+          const cap = new THREE.Mesh(new THREE.CircleGeometry(wr * 0.36, 20), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: 0xf3f3f3, metalness: 0.5, roughness: 0.4 }));
+          cap.position.set(dx + (dx > 0 ? 0.82 : -0.82), w.position.y, 0); cap.rotation.y = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
+          g.add(w, hub, cap);
+        });
+        return g;
+      }
+      // 텔레스코픽 핸들: 단수(stages) 만큼 굵기가 달라지는 관 2개 + T그립 + 소켓
+      function trolley(ext, hx, gripMat, stages) {
+        const g = new THREE.Group();
+        const segH = ext / stages;
+        [-hx, hx].forEach((x) => {
+          for (let s = 0; s < stages; s++) {
+            const r = 1.3 - s * (0.5 / Math.max(1, stages - 1));
+            g.add(cyl(r, segH + 1.2, s === stages - 1 ? MAT.alu() : MAT.aluDark(), x, s * segH + segH / 2 + 1.2, 0, "y", 20));
+            if (s < stages - 1) g.add(cyl(r + 0.12, 0.5, MAT.black(), x, (s + 1) * segH + 1.2, 0, "y", 20));
+          }
+          g.add(mesh(rbox(3.6, 2.6, 3.6, 0.9, 2), MAT.black(), x, 1.1, 0));
+        });
+        g.add(mesh(rbox(hx * 2 + 5.2, 2.8, 2.8, 1.2, 3), gripMat, 0, ext + 2.6, 0));
+        [-hx, hx].forEach((x) => g.add(mesh(rbox(1.6, 2.6, 1.6, 0.4, 1), MAT.black(), x, ext + 1.2, 0)));
+        return g;
       }
 
       /* ───────────── 캐리어 만들기 ───────────── */
       const group = new THREE.Group();
       scene.add(group);
-      let parts = []; // 조립 부품 (드래그 가능)
-      let dims = {};
-      function colorOf(id) {
-        return COLORS.find((c) => c.id === id) || COLORS[0];
-      }
+      let parts = [], dims = {}, hinge = null, shellPlanes = [], blueprint = null;
+      const box = (w, h, d, r, mat, x, y, z, seg) => mesh(rbox(w, h, d, r, seg), mat, x, y, z);
 
-      function buildSuitcase(st) {
+      function clearGroup() {
         while (group.children.length) {
           const c = group.children.pop();
-          c.traverse((o) => {
-            if (o.geometry) o.geometry.dispose();
-          });
+          c.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
         }
-        parts = [];
-        const s = Number(st.size),
-          cube = st.shell === "cube";
-        const H = s * 2.54,
-          W = H * (cube ? 0.7 : 0.64),
-          D = H * (cube ? 0.52 : 0.4);
-        const wr = H > 70 ? 3.1 : 2.6; // 바퀴 반지름
-        const y0 = wr * 2 + 0.6; // 쉘 바닥 높이
-        const yc = y0 + H / 2,
-          yt = y0 + H; // 쉘 가운데·위
-        const col = colorOf(st.color);
-        const shellMat = MAT.shell(col.hex);
-        const rad = cube ? Math.min(W, D) * 0.07 : Math.min(W, D) * 0.13;
-        const gap = st.frame === "alu" ? 2.2 : 1.1;
-        const z0 = D * 0.08; // 앞뒤 분할선
-        const Df = D / 2 - z0 - gap / 2,
-          Db = D / 2 + z0 - gap / 2,
-          zF = D / 2,
-          zB = -D / 2;
-        dims = { H, W, D, y0, yc, yt, wr, z0, total: yt + 3 };
-
-        // 쉘 두 쪽
-        const front = mesh(
-          rbox(W, H, Df, rad),
-          shellMat,
-          0,
-          yc,
-          z0 + gap / 2 + Df / 2,
-        );
-        const back = mesh(
-          rbox(W, H, Db, rad),
-          shellMat,
-          0,
-          yc,
-          z0 - gap / 2 - Db / 2,
-        );
-        group.add(front, back);
-        // 리브(세로 줄)
-        if (st.shell === "stripe") {
-          const n = 7,
-            span = W * 0.78,
-            ribMat = MAT.shellDark(col.hex);
-          for (let i = 0; i < n; i++) {
-            const x = -span / 2 + (span / (n - 1)) * i;
-            group.add(
-              mesh(
-                rbox(1.5, H * 0.84, 0.9, 0.45, 2),
-                ribMat,
-                x,
-                yc,
-                zF + 0.2,
-              ),
-            );
-            group.add(
-              mesh(
-                rbox(1.5, H * 0.84, 0.9, 0.45, 2),
-                ribMat,
-                x,
-                yc,
-                zB - 0.2,
-              ),
-            );
-          }
+        if (blueprint) { scene.remove(blueprint); blueprint.geometry.dispose(); blueprint = null; }
+        parts = []; shellPlanes = []; hinge = null;
+      }
+      function addPart(id, label, stage, icon, anchor, r, attach, fill) {
+        const g = new THREE.Group();
+        g.position.copy(anchor); g.name = id;
+        fill(g);
+        g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        group.add(g);
+        parts.push({ id, label, stage, icon, obj: g, home: anchor.clone(), slot: anchor.clone(), r, attach, done: false, ghost: null });
+        return g;
+      }
+      // 속이 보이는 쉘: 열림면을 클리핑으로 잘라내고 안쪽에 안감을 넣어요
+      function shellHalf(g, W, H, Dh, R, col, openDir /* +1: 열림면이 +z */) {
+        const plane = new THREE.Plane();
+        const m = mesh(rbox(W, H, Dh, R, 6), MAT.shell(col.hex, col.metal, plane), 0, 0, 0);
+        g.add(m);
+        shellPlanes.push({ plane, n: new THREE.Vector3(0, 0, -openDir), p: new THREE.Vector3(0, 0, openDir * (Dh / 2 - 0.06)), obj: g });
+        const lining = new THREE.Mesh(new THREE.BoxGeometry(W - 2.6, H - 2.6, Dh - 1.3), MAT.fabric());
+        lining.position.z = -openDir * 0.2;
+        g.add(lining);
+        return m;
+      }
+      // 코너 가드: 모서리 한 점을 앞·옆·위(아래) 세 판으로 감싸요 (tri = 삼각 리벳형, 아니면 둥근 사각형)
+      function capGeo(cs, th, tri) {
+        if (tri) {
+          const s = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(cs, 0), new THREE.Vector2(0, cs)]);
+          const geo = new THREE.ExtrudeGeometry(s, { depth: th - 0.5, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.25, bevelSegments: 2, curveSegments: 4 });
+          geo.translate(0, 0, -(th - 0.5) / 2);
+          return geo;
         }
-        if (cube) {
-          // 큐브: 가로 라인 2개
-          const lm = MAT.shellDark(col.hex);
-          [yc + H * 0.28, yc - H * 0.28].forEach((y) => {
-            group.add(
-              mesh(
-                rbox(W * 0.9, 1.2, 0.8, 0.4, 2),
-                lm,
-                0,
-                y,
-                zF + 0.15,
-              ),
-            );
-          });
-        }
-
-        // 부품 등록 도우미
-        const add = (id, label, obj, slotLocal, icon, r) => {
-          obj.name = id;
-          group.add(obj);
-          obj.traverse((o) => {
-            if (o.isMesh) {
-              o.castShadow = true;
-              o.receiveShadow = true;
-            }
-          });
-          parts.push({
-            id,
-            label,
-            obj,
-            home: obj.position.clone(),
-            slot: slotLocal.clone(),
-            icon,
-            r: r || 7,
-            done: false,
-          });
-        };
-
-        // 여닫이 띠 (지퍼 또는 알루미늄 프레임)
-        const band = new THREE.Group();
-        const bm = st.frame === "alu" ? MAT.alu() : MAT.zipper(),
-          bt = st.frame === "alu" ? 2.4 : 1.4,
-          bd = st.frame === "alu" ? 2.0 : 1.5;
-        band.add(
-          mesh(rbox(W + 0.6, bt, bd, 0.4, 2), bm, 0, yt - rad * 0.4 + 0.2, z0),
-        );
-        band.add(
-          mesh(rbox(W + 0.6, bt, bd, 0.4, 2), bm, 0, y0 + rad * 0.4 - 0.2, z0),
-        );
-        band.add(
-          mesh(
-            rbox(bt, H + 0.6, bd, 0.4, 2),
-            bm,
-            W / 2 + 0.3 - rad * 0.4,
-            yc,
-            z0,
-          ),
-        );
-        band.add(
-          mesh(
-            rbox(bt, H + 0.6, bd, 0.4, 2),
-            bm,
-            -W / 2 - 0.3 + rad * 0.4,
-            yc,
-            z0,
-          ),
-        );
-        if (st.frame === "alu") {
-          [-W * 0.3, W * 0.3].forEach((x) =>
-            band.add(
-              mesh(
-                rbox(6, 3, 1.6, 0.7, 2),
-                MAT.aluDark(),
-                x,
-                yc,
-                zF + 0.8,
-              ),
-            ),
-          );
-        } else {
-          band.add(
-            mesh(
-              rbox(3.2, 2.2, 1.2, 0.5, 2),
-              MAT.black(),
-              W * 0.18,
-              yc + H * 0.1,
-              zF + 0.5,
-            ),
-          );
-        }
-        band.position.set(0, 0, 0);
-        add(
-          "band",
-          st.frame === "alu" ? "알루미늄 프레임" : "지퍼 띠",
-          band,
-          new THREE.Vector3(0, yc, D / 2 + 2),
-          "band",
-          Math.max(8, W * 0.22),
-        );
-
-        // 바퀴 4개
-        const wheelAt = (id, label, sx, sz) => {
-          const g = new THREE.Group();
-          const hx = sx * (W / 2 - 4.2),
-            hz = sz * (D / 2 - 4.2);
-          g.add(mesh(rbox(6.4, 4.6, 6.4, 1.6, 3), MAT.black(), 0, y0 - 1.6, 0));
-          const mk = (dx, th) => {
-            const w = new THREE.Mesh(
-              new THREE.CylinderGeometry(wr, wr, th, 28),
-              MAT.rubber(),
-            );
-            w.rotation.z = Math.PI / 2;
-            w.position.set(dx, wr - y0 + 0, 0);
-            w.castShadow = true;
-            const hub = new THREE.Mesh(
-              new THREE.CylinderGeometry(wr * 0.55, wr * 0.55, th + 0.2, 20),
-              MAT.aluDark(),
-            );
-            hub.rotation.z = Math.PI / 2;
-            hub.position.copy(w.position);
-            g.add(w, hub);
-          };
-          if (st.wheel === "double") {
-            mk(-1.6, 1.3);
-            mk(1.6, 1.3);
-          } else if (st.wheel === "single") mk(0, 1.7);
-          else mk(0, 3.4);
-          g.position.set(hx, y0, hz);
-          add(id, label, g, new THREE.Vector3(hx, wr + 1, hz), "wheel", 6.5);
-        };
-        wheelAt("wheel_fl", "앞바퀴 (왼쪽)", -1, 1);
-        wheelAt("wheel_fr", "앞바퀴 (오른쪽)", 1, 1);
-        wheelAt("wheel_bl", "뒷바퀴 (왼쪽)", -1, -1);
-        wheelAt("wheel_br", "뒷바퀴 (오른쪽)", 1, -1);
-
-        // 텔레스코픽 핸들
-        const hd = new THREE.Group();
-        const ext = st.handle === "h3" ? H * 0.5 : H * 0.42,
-          hx = W * 0.22,
-          hz = -D / 2 + 4.2;
-        [-hx, hx].forEach((x) => {
-          hd.add(
-            mesh(
-              new THREE.CylinderGeometry(0.95, 0.95, ext + 6, 18),
-              MAT.alu(),
-              x,
-              yt - 3 + (ext + 6) / 2,
-              hz,
-            ),
-          );
-          if (st.handle === "h3")
-            hd.add(
-              mesh(
-                new THREE.CylinderGeometry(1.25, 1.25, ext * 0.5, 18),
-                MAT.aluDark(),
-                x,
-                yt - 3 + ext * 0.25,
-                hz,
-              ),
-            );
-          hd.add(
-            mesh(rbox(3.4, 2.4, 3.4, 0.8, 2), MAT.black(), x, yt + 0.6, hz),
-          );
+        return rbox(cs, cs, th, 0.5, 2).translate(cs / 2, cs / 2, 0);
+      }
+      function cornerGuards(g, corners, cs, mat, tri, th = 0.9) {
+        // corners: {x, y, z, ex, ey, ez} 모서리 점(부품 좌표)과 바깥 방향 부호
+        const geo = capGeo(cs, th, tri);
+        const mk = () => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m; };
+        corners.forEach(({ x, y, z, ex, ey, ez }) => {
+          const f = mk(); f.position.set(x, y, z + ez * th * 0.15); f.rotation.y = ez > 0 ? 0 : Math.PI; f.scale.set(-ex * ez, -ey, 1);
+          const s = mk(); s.position.set(x + ex * th * 0.15, y, z); s.rotation.y = (ex * Math.PI) / 2; s.scale.set(ex * ez, -ey, 1);
+          const t = mk(); t.position.set(x, y + ey * th * 0.15, z); t.rotation.x = (-ey * Math.PI) / 2; t.scale.set(-ex, ey * ez, 1);
+          if (tri) [f, s, t].forEach((m) => { const r = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), MAT.aluDark()); r.position.set(cs * 0.3, cs * 0.3, th * 0.5); m.add(r); });
+          g.add(f, s, t);
         });
-        hd.add(
-          mesh(rbox(hx * 2 + 6, 3, 2.8, 1.3), MAT.black(), 0, yt + ext + 2, hz),
-        );
-        add(
-          "handle",
-          "텔레스코픽 핸들",
-          hd,
-          new THREE.Vector3(0, yt + ext + 1, hz),
-          "handle",
-          Math.max(9, hx * 0.9),
-        );
+      }
 
-        // 윗손잡이 · 옆손잡이
-        const tg = new THREE.Group();
-        tg.add(mesh(rbox(13, 2.4, 3.2, 1.1), MAT.black(), 0, yt + 1.9, z0 + 1));
-        [-4.8, 4.8].forEach((x) =>
-          tg.add(
-            mesh(
-              rbox(2.2, 2.2, 2.2, 0.6, 2),
-              MAT.aluDark(),
-              x,
-              yt + 0.5,
-              z0 + 1,
-            ),
-          ),
-        );
-        add(
-          "topgrip",
-          "윗손잡이",
-          tg,
-          new THREE.Vector3(0, yt + 2, z0 + 1),
-          "grip",
-          6,
-        );
-        const sg = new THREE.Group();
-        sg.add(mesh(rbox(2.4, 13, 3.2, 1.1), MAT.black(), W / 2 + 1.9, yc, z0));
-        [-4.8, 4.8].forEach((y) =>
-          sg.add(
-            mesh(
-              rbox(2.2, 2.2, 2.2, 0.6, 2),
-              MAT.aluDark(),
-              W / 2 + 0.5,
-              yc + y,
-              z0,
-            ),
-          ),
-        );
-        add(
-          "sidegrip",
-          "옆손잡이",
-          sg,
-          new THREE.Vector3(W / 2 + 2, yc, z0),
-          "grip",
-          6,
-        );
-
-        // 코너 프로텍터
-        if (st.corner !== "none") {
-          const cm = st.corner === "metal" ? MAT.alu() : MAT.black(),
-            cs = Math.max(4.6, Math.min(W, D) * 0.16);
-          const mkCorners = (top) => {
-            const g = new THREE.Group();
-            const y = top ? yt - cs * 0.3 : y0 + cs * 0.3;
-            [
-              [-1, 1],
-              [1, 1],
-              [-1, -1],
-              [1, -1],
-            ].forEach(([sx, sz]) =>
-              g.add(
-                mesh(
-                  rbox(cs, cs, cs, cs * 0.42, 3),
-                  cm,
-                  sx * (W / 2 - cs * 0.3),
-                  y,
-                  sz * (D / 2 - cs * 0.3),
-                ),
-              ),
-            );
-            return g;
-          };
-          add(
-            "corners_top",
-            "코너 프로텍터 (위)",
-            mkCorners(true),
-            new THREE.Vector3(W / 2, yt, D / 2),
-            "corner",
-            7,
-          );
-          add(
-            "corners_bottom",
-            "코너 프로텍터 (아래)",
-            mkCorners(false),
-            new THREE.Vector3(W / 2, y0, D / 2),
-            "corner",
-            7,
-          );
-        }
-
-        // TSA 잠금
-        const lk = new THREE.Group();
-        const lw = st.lock === "dual" ? 7.4 : 4.6,
-          lz = zF + 0.9,
-          lx = W * 0.22,
-          ly = yt - 7;
-        lk.add(mesh(rbox(lw, 3.2, 1.8, 0.7, 2), MAT.black(), lx, ly, lz));
-        [-1.2, 0, 1.2].forEach((dx) => {
-          const d = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.55, 0.55, 0.9, 14),
-            MAT.aluDark(),
-          );
-          d.rotation.x = Math.PI / 2;
-          d.position.set(lx - lw / 2 + 2 + dx + 1.2, ly, lz + 0.9);
-          lk.add(d);
-        });
-        if (st.lock === "dual")
-          [0.9, 2.1].forEach((dx) =>
-            lk.add(
-              mesh(
-                rbox(0.8, 1.6, 0.5, 0.2, 1),
-                MAT.gold(),
-                lx + dx,
-                ly,
-                lz + 0.9,
-              ),
-            ),
-          );
-        else
-          lk.add(
-            mesh(
-              rbox(0.8, 1.6, 0.5, 0.2, 1),
-              MAT.gold(),
-              lx + 1.4,
-              ly,
-              lz + 0.9,
-            ),
-          );
-        add(
-          "lock",
-          st.lock === "dual" ? "듀얼 TSA 잠금" : "싱글 TSA 잠금",
-          lk,
-          new THREE.Vector3(lx, ly, lz + 1),
-          "lock",
-          5.5,
-        );
-
-        // 앞포켓
-        if (st.pocket === "front") {
-          const pk = new THREE.Group();
-          const pw = W * 0.7,
-            ph = H * 0.4,
-            pz = zF + 0.8,
-            py = yc + H * 0.1;
-          pk.add(
-            mesh(rbox(pw, ph, 1.8, 2.2), MAT.shellDark(col.hex), 0, py, pz),
-          );
-          pk.add(
-            mesh(
-              rbox(pw * 0.92, 0.7, 0.5, 0.25, 1),
-              MAT.zipper(),
-              0,
-              py + ph / 2 - 1.6,
-              pz + 1,
-            ),
-          );
-          pk.add(
-            mesh(
-              rbox(2.2, 1.4, 0.6, 0.3, 1),
-              MAT.black(),
-              pw * 0.4,
-              py + ph / 2 - 1.6,
-              pz + 1.2,
-            ),
-          );
-          add(
-            "pocket",
-            "앞포켓",
-            pk,
-            new THREE.Vector3(0, py, pz + 1),
-            "pocket",
-            Math.max(8, pw * 0.25),
-          );
-        }
-
-        // 로고 배지
-        const bd2 = new THREE.Group();
-        const bx = -W * 0.28,
-          by = yt - 7.5,
-          bz = zF + 0.4;
-        bd2.add(mesh(rbox(7.6, 7.6, 0.6, 1, 2), MAT.alu(), bx, by, bz));
-        const lp = new THREE.Mesh(
-          new THREE.PlaneGeometry(6, 6),
-          new THREE.MeshStandardMaterial({
-            map: logoTex,
-            transparent: true,
-            metalness: 0.6,
-            roughness: 0.35,
-            color: 0x222222,
-          }),
-        );
-        lp.position.set(bx, by, bz + 0.36);
-        bd2.add(lp);
-        add(
-          "badge",
-          "로고 배지",
-          bd2,
-          new THREE.Vector3(bx, by, bz + 1),
-          "badge",
-          5.5,
-        );
-
+      function buildCarrier(st) {
+        clearGroup();
+        const M = MODELS[st.model], col = COLORS[st.color];
+        const [W, Ht, D] = M.dims[st.size];
+        const wr = Ht > 65 ? 3.2 : 2.7;
+        const y0 = wr * 2 + 1.4;
+        const Hs = Ht - y0;
+        dims = { W, D, Hs, Ht, y0, yc: y0 + Hs / 2, yt: y0 + Hs, wr, zF: D / 2, zB: -D / 2, total: Ht };
+        if (M.type === "top") buildTopf(st, M, col); else buildUpright(st, M, col);
+        bench.scale.setScalar(Math.max(W, D) * 0.9);
+        blueprint = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, Hs, D)), new THREE.LineBasicMaterial({ color: 0xd9a85c, transparent: true, opacity: 0.3 }));
+        blueprint.position.set(0, dims.yc, 0); blueprint.visible = false;
+        scene.add(blueprint);
         setTarget();
-        return dims;
+      }
+
+      function buildUpright(st, M, col) {
+        const { W, D, Hs, y0, yc, yt, wr, zF, zB } = dims;
+        const V = M.en === "VULCAN", P = M.en === "PAVISE", T = M.en === "TOLDI";
+        const frame = M.type === "frame";
+        const zS = D * 0.1, gap = frame ? 2.0 : 1.2;
+        const Df = D / 2 - zS - gap / 2, Db = D / 2 + zS - gap / 2;
+        const zFc = zS + gap / 2 + Df / 2, zBc = zS - gap / 2 - Db / 2;
+        const R = V ? 4.6 : P ? 3.2 : st.size >= 30 ? 2.6 : 3.0;
+        const ribMat = MAT.shell(col.hex, col.metal, null);
+        const plastic = MAT.plastic(col.hex);
+        const cornerMat = frame && col.fam === "black" ? MAT.black() : MAT.alu();
+        const spec = V ? { pitch: 2.5, w: 1.35, h: 0.5, top: 0.14, bot: 0.06, r: 0.45 } : P ? { pitch: 3.1, w: 1.9, h: 0.75, top: 0.13, bot: 0.05, r: 0.5 } : { pitch: 4.3, w: 2.5, h: 0.65, top: 0.12, bot: 0.06, r: 1.2 };
+        const ribH = Hs * (1 - spec.top - spec.bot), ribY = y0 + Hs * spec.bot + ribH / 2 - yc; // 부품 좌표(쉘 중심 기준)
+        const nRib = Math.max(5, Math.floor((W - 2 * R - 1) / spec.pitch));
+        const span = (nRib - 1) * spec.pitch;
+        const faceRibs = (zLocal, dir, h, y) => {
+          const d = spec.h + 0.8, list = [];
+          for (let i = 0; i < nRib; i++) list.push([spec.w, h, d, -span / 2 + i * spec.pitch, y, zLocal + dir * (d / 2 - 0.8), spec.r]);
+          return list;
+        };
+        const sideRibs = (xSign, z0, z1, h, y) => {
+          const d = spec.h + 0.8, list = [], n = Math.max(2, Math.floor((z1 - z0) / spec.pitch));
+          const s = (z1 - z0 - (n - 1) * spec.pitch) / 2;
+          for (let i = 0; i < n; i++) list.push([d, h, spec.w, xSign * (W / 2 + d / 2 - 0.8), y, z0 + s + i * spec.pitch, spec.r]);
+          return list;
+        };
+        const blocks = (xSign, z0, z1) => { // 톨디·파비스 옆면 직사각 블록 2줄
+          const list = [], bw = 2.2, pitch = 3.6, n = Math.max(2, Math.floor((z1 - z0) / pitch)), s = (z1 - z0 - (n - 1) * pitch) / 2;
+          [-0.24, 0.24].forEach((fy) => { for (let i = 0; i < n; i++) list.push([1.2, Hs * 0.36, bw, xSign * (W / 2 + 0.6 - 0.75), fy * Hs, z0 + s + i * pitch, 0.4]); });
+          return list;
+        };
+
+        // ── 뒷쉘
+        addPart("shell_b", "뒷쉘", "shell", "shell", new THREE.Vector3(0, yc, zBc), W * 0.36, "back", (g) => {
+          shellHalf(g, W, Hs, Db, R, col, +1);
+          const zb = -Db / 2;
+          let list = faceRibs(zb, -1, ribH, ribY);
+          if (V) list = list.concat(sideRibs(-1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY), sideRibs(1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY));
+          else list = list.concat(blocks(-1, zb + R + 1, Db / 2 - 2.5), blocks(1, zb + R + 1, Db / 2 - 2.5));
+          if (!V) { // 윗면 블록
+            const n = Math.max(2, Math.floor((W * 0.6) / 4.2));
+            for (let i = 0; i < n; i++) { const x = -((n - 1) * 4.2) / 2 + i * 4.2; if (Math.abs(x) < W * 0.2) continue; list.push([2.4, 1.2, Db * 0.5, x, Hs / 2 + 0.6 - 0.75, zb + R + 1 + Db * 0.25, 0.4]); }
+          }
+          g.add(ribs(list, ribMat));
+          // 안쪽 X자 스트랩 + 버클
+          const L = Math.hypot(W - 6, Hs - 6) * 0.98, a = Math.atan2(Hs - 6, W - 6);
+          [a, -a].forEach((an) => { const s = box(L, 2.2, 0.4, 0.2, MAT.fabric2(), 0, 0, Db / 2 - 2.2, 1); s.rotation.z = an; g.add(s); });
+          g.add(box(3.2, 2.4, 0.8, 0.3, MAT.black(), 0, 0, Db / 2 - 1.9, 1));
+        });
+        // ── 앞쉘 (윗부분 매끈한 띠 + 손잡이 홈/배지)
+        addPart("shell_f", "앞쉘", "shell", "shell", new THREE.Vector3(0, yc, zFc), W * 0.36, "front", (g) => {
+          shellHalf(g, W, Hs, Df, R, col, -1);
+          const zf = Df / 2;
+          let list = faceRibs(zf, +1, ribH, ribY);
+          if (V) list = list.concat(sideRibs(-1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY), sideRibs(1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY));
+          else list = list.concat(blocks(-1, -Df / 2 + 2.5, zf - R - 1), blocks(1, -Df / 2 + 2.5, zf - R - 1));
+          g.add(ribs(list, ribMat));
+          const yb = Hs / 2 - Hs * spec.top * 0.5;
+          if (V) {
+            g.add(box(4.2, 4.2, 0.7, 0.6, MAT.alu(), 0, yb, zf + 0.2, 2)); // 작은 사각 배지
+            const lp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: 0x333333, metalness: 0.5, roughness: 0.4 }));
+            lp.position.set(0, yb, zf + 0.58); g.add(lp);
+          } else {
+            g.add(box(W * 0.28, 3.4, 1.0, 0.5, MAT.black(), 0, yb, zf + 0.1, 2)); // 손잡이 홈
+            g.add(box(W * 0.24, 1.4, 0.9, 0.5, MAT.aluDark(), 0, yb + 0.2, zf + 0.5, 2));
+          }
+          // 안감 디바이더 패널 + 지퍼 + 메시 포켓
+          g.add(box(W - 4.4, Hs - 4.4, 0.5, 0.4, MAT.fabric2(), 0, 0, -Df / 2 + 2.4, 1));
+          g.add(box(W - 6, 0.5, 0.4, 0.1, MAT.aluDark(), 0, Hs / 2 - 3.6, -Df / 2 + 2.0, 1));
+          g.add(box(W * 0.62, Hs * 0.34, 0.3, 0.3, MAT.mesh(), 0, -Hs * 0.12, -Df / 2 + 2.0, 1));
+        });
+
+        // ── 프레임 또는 지퍼 띠
+        const t = T ? 2.6 : 2.2, fd = T ? 2.8 : 2.4;
+        if (frame) {
+          addPart("band", "알루미늄 프레임", "frame", "band", new THREE.Vector3(0, yc, zS), W * 0.3, "back", (g) => {
+            const H2 = Hs / 2;
+            g.add(box(W + 0.4, t, fd, 0.5, MAT.alu(), 0, H2 - t * 0.35, 0, 2));
+            g.add(box(W + 0.4, t, fd, 0.5, MAT.alu(), 0, -H2 + t * 0.35, 0, 2));
+            g.add(box(t, Hs + 0.4, fd, 0.5, MAT.alu(), W / 2 - t * 0.35, 0, 0, 2));
+            g.add(box(t, Hs + 0.4, fd, 0.5, MAT.alu(), -W / 2 + t * 0.35, 0, 0, 2));
+            const xo = W / 2 - t * 0.35 + t / 2, yo = H2 - t * 0.35 + t / 2;
+            let pts = lineOf([-W / 2 + 4, yo, fd * 0.2], [W / 2 - 4, yo, fd * 0.2], 5.5);
+            pts = pts.concat(lineOf([xo, -H2 + 6, fd * 0.2], [xo, H2 - 6, fd * 0.2], 5.5), lineOf([-xo, -H2 + 6, fd * 0.2], [-xo, H2 - 6, fd * 0.2], 5.5));
+            g.add(rivets(pts));
+          });
+        } else {
+          addPart("band", "지퍼 띠", "frame", "band", new THREE.Vector3(0, yc, zS), W * 0.3, "back", (g) => {
+            const H2 = Hs / 2, zm = MAT.zipper(), tm = MAT.aluDark();
+            const bar = (w, h, x, y, z) => { g.add(box(w, h, 1.5, 0.4, zm, x, y, z, 2)); g.add(box(w > h ? w : 0.4, w > h ? 0.4 : h, 1.7, 0.15, tm, x, y, z, 1)); };
+            bar(W + 0.4, 1.8, 0, H2 - 0.5, 0); bar(W + 0.4, 1.8, 0, -H2 + 0.5, 0);
+            bar(1.8, Hs + 0.4, W / 2 - 0.5, 0, 0); bar(1.8, Hs + 0.4, -W / 2 + 0.5, 0, 0);
+            // 확장 지퍼 (뒷쉘 쪽 한 줄 더)
+            const ze = -gap / 2 - 3.2;
+            g.add(box(W + 0.2, 1.0, 1.1, 0.3, zm, 0, H2 - 0.6, ze, 1)); g.add(box(W + 0.2, 1.0, 1.1, 0.3, zm, 0, -H2 + 0.6, ze, 1));
+            g.add(box(1.0, Hs + 0.2, 1.1, 0.3, zm, W / 2 - 0.6, 0, ze, 1)); g.add(box(1.0, Hs + 0.2, 1.1, 0.3, zm, -W / 2 + 0.6, 0, ze, 1));
+          });
+        }
+        // ── 코너 가드 (앞 4 · 뒤 4)
+        const cs = V ? 3.4 : Math.max(3.6, Math.min(6.4, Hs * 0.08));
+        const cornersOf = (ez) => [1, -1].flatMap((ex) => [1, -1].map((ey) => ({ x: ex * (W / 2 - 0.3), y: ey * (Hs / 2 - 0.3), z: 0, ex, ey, ez })));
+        addPart("corner_f", "코너 가드 (앞)", "frame", "corner", new THREE.Vector3(0, yc, zF - 0.3), W * 0.25, "front", (g) => cornerGuards(g, cornersOf(1), cs, cornerMat, frame));
+        addPart("corner_b", "코너 가드 (뒤)", "frame", "corner", new THREE.Vector3(0, yc, zB + 0.3), W * 0.25, "back", (g) => cornerGuards(g, cornersOf(-1), cs, cornerMat, frame));
+
+        // ── 바퀴 4개
+        const hubHex = V ? (col.fam === "green" || col.fam === "yellow" ? col.hex : 0xf05a23) : T ? 0x8f949b : P ? 0x9a9ea4 : col.hex;
+        [["wheel_fl", "앞바퀴 (왼쪽)", -1, 1], ["wheel_fr", "앞바퀴 (오른쪽)", 1, 1], ["wheel_bl", "뒷바퀴 (왼쪽)", -1, -1], ["wheel_br", "뒷바퀴 (오른쪽)", 1, -1]].forEach(([id, label, sx, sz]) => {
+          addPart(id, label, "wheel", "wheel", new THREE.Vector3(sx * (W / 2 - 4.6), y0, sz * (D / 2 - 4.6)), 6.5, "back", (g) => g.add(caster(wr, hubHex, MAT.black())));
+        });
+
+        // ── 핸들: 트롤리 + 윗손잡이 + 옆손잡이
+        const hx = W * 0.19, ext = Hs * 0.52, stages = T ? 4 : 3;
+        const gripMat = V ? (col.fam === "green" || col.fam === "yellow" ? plastic : MAT.plastic(0xf05a23)) : T || P ? MAT.aluDark() : plastic;
+        addPart("trolley", `${stages}단 트롤리`, "handle", "handle", new THREE.Vector3(0, yt, zB + 3.4), Math.max(9, hx), "back", (g) => g.add(trolley(ext, hx, gripMat, stages)));
+        if (V) {
+          addPart("topgrip", "윗손잡이 (오렌지 커버)", "handle", "grip", new THREE.Vector3(0, yt + 1.6, zS + 0.8), 6, "back", (g) => {
+            g.add(box(14, 2.4, 3.2, 1.0, plastic, 0, 0.4, 0, 3));
+            [-5.2, 5.2].forEach((x) => g.add(box(2.4, 2.2, 2.6, 0.5, MAT.black(), x, -1.0, 0, 2)));
+            g.add(box(7.2, 3.0, 3.8, 1.3, MAT.orange(), 0, 0.4, 0, 3));
+            g.add(box(2.2, 0.8, 2.2, 0.3, MAT.aluDark(), 9.4, -0.8, 0, 1)); // 컵홀더 겸 가방 걸이 고리
+          });
+          addPart("sidegrip", "옆손잡이 (오렌지 커버)", "handle", "grip", new THREE.Vector3(W / 2 + 1.8, yc, zS + 0.8), 6, "back", (g) => {
+            g.add(box(2.4, 14, 3.2, 1.0, plastic, 0.3, 0, 0, 3));
+            [-5.2, 5.2].forEach((y) => g.add(box(2.2, 2.4, 2.6, 0.5, MAT.black(), -1.0, y, 0, 2)));
+            const o = box(3.0, 7.2, 3.8, 1.3, MAT.orange(), 0.3, 0, 0, 3); o.rotation.z = Math.PI / 2; g.add(o);
+          });
+        } else {
+          addPart("topgrip", "윗손잡이", "handle", "grip", new THREE.Vector3(0, yt, zS - 1), 6, "back", (g) => {
+            g.add(box(W * 0.3, 1.0, 4.4, 0.3, MAT.black(), 0, 0.2, 0, 2));
+            g.add(box(W * 0.26, 1.3, 1.7, 0.6, MAT.alu(), 0, 1.1, 0, 2));
+            [-W * 0.11, W * 0.11].forEach((x) => g.add(box(1.4, 1.2, 1.7, 0.3, MAT.aluDark(), x, 0.5, 0, 1)));
+          });
+          addPart("sidegrip", T ? "옆손잡이 (오토슬립)" : "옆손잡이", "handle", "grip", new THREE.Vector3(W / 2 + t * 0.15 + 1.6, yc, zS), 6, "back", (g) => {
+            g.add(box(2.2, 13, 3.2, 1.0, T ? MAT.aluDark() : MAT.black(), 0.2, 0, 0, 3));
+            [-5.0, 5.0].forEach((y) => g.add(box(2.0, 2.4, 2.6, 0.4, MAT.alu(), -0.9, y, 0, 2)));
+          });
+        }
+
+        // ── 잠금 · 마감
+        if (frame) {
+          const lx = W / 2 - t * 0.35 + t / 2;
+          addPart("latch_t", "TSA 래치 (위)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.22, zS), 5, "front", (g) => g.add(latch("x")));
+          addPart("latch_b", "TSA 래치 (아래)", "lock", "lock", new THREE.Vector3(lx, y0 + Hs * 0.78, zS), 5, "front", (g) => g.add(latch("x")));
+          if (P) addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 + 0.3, yc + Hs * 0.04, zS - gap / 2 - 4.2), 5, "back", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, Hs * 0.24, 2.4), MAT.plate()); m.castShadow = true; g.add(m); });
+          else addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * 0.02, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate()); m.castShadow = true; g.add(m); });
+        } else {
+          addPart("tsa", "사이드 TSA 자물쇠", "lock", "lock", new THREE.Vector3(W / 2 + 0.7, yt - Hs * 0.15, zS), 5, "back", (g) => {
+            g.add(box(1.6, 4.8, 3.8, 0.5, MAT.black(), 0, 0, 0, 2));
+            [-1.3, 0, 1.3].forEach((dy) => g.add(cyl(0.55, 0.6, MAT.aluDark(), 0.9, dy, 0.8, "x", 14)));
+            const r = box(0.3, 0.7, 0.7, 0.05, MAT.red(), 0.85, 0, -1.1, 1); r.rotation.x = Math.PI / 4; g.add(r);
+          });
+          addPart("pulls", "지퍼 손잡이 2개", "lock", "band", new THREE.Vector3(W / 2 + 0.9, yt - Hs * 0.06, zS), 4.5, "front", (g) => {
+            [-1.1, 1.1].forEach((dz) => { g.add(box(0.9, 2.4, 1.3, 0.3, MAT.black(), 0, 0, dz, 2)); g.add(box(0.6, 3.2, 1.1, 0.3, MAT.aluDark(), 0.1, -2.6, dz, 1)); });
+          });
+          addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * 0.02, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), MAT.plate()); m.castShadow = true; g.add(m); });
+        }
+        hinge = { pivot: new THREE.Vector3(-W / 2, yc, zS), axis: "y", angle: -1.55, key: "front" };
+        dims.total = yt + ext * 0.55;
+      }
+
+      function buildTopf(st, M, col) {
+        const { W, D, Hs, y0, yc, yt, wr, zF, zB } = dims;
+        const gap = 1.0, Hl = Hs * 0.3, Hb = Hs - Hl - gap, R = 2.8;
+        const ySplit = y0 + Hb + gap / 2, yBc = y0 + Hb / 2, yLc = ySplit + gap / 2 + Hl / 2;
+        const ribMat = MAT.shell(col.hex, col.metal, null);
+        const plastic = MAT.plastic(col.hex);
+        const cornerMat = col.fam === "gray" || col.fam === "black" ? MAT.plastic(0x3a3d41) : MAT.alu();
+        const rw = 2.2, pitch = 4.0, rh = 0.55;
+        // 2단 블록 리브: 가로 띠 사이에 짧은 세로 리브
+        const rowRibs = (zLocal, dir, rows, len) => { // rows: [y중심, 높이]
+          const list = [], n = Math.floor((len - 2 * R - 1) / pitch), span = (n - 1) * pitch, d = rh + 0.8;
+          rows.forEach(([y, h]) => { for (let i = 0; i < n; i++) list.push([rw, h, d, -span / 2 + i * pitch, y, zLocal + dir * (d / 2 - 0.8), 0.6]); });
+          return list;
+        };
+        const sideRows = (xSign, rows, len) => {
+          const list = [], n = Math.floor((len - 2 * R - 1) / pitch), span = (n - 1) * pitch, d = rh + 0.8;
+          rows.forEach(([y, h]) => { for (let i = 0; i < n; i++) list.push([d, h, rw, xSign * (W / 2 + d / 2 - 0.8), y, -span / 2 + i * pitch, 0.6]); });
+          return list;
+        };
+        // ── 바디 (아래 몸통)
+        addPart("body", "바디 (아래 몸통)", "shell", "shell", new THREE.Vector3(0, yBc, 0), W * 0.3, "body", (g) => {
+          const plane = new THREE.Plane();
+          g.add(mesh(rbox(W, Hb, D, R, 6), MAT.shell(col.hex, col.metal, plane), 0, 0, 0));
+          shellPlanes.push({ plane, n: new THREE.Vector3(0, -1, 0), p: new THREE.Vector3(0, Hb / 2 - 0.06, 0), obj: g });
+          const lining = new THREE.Mesh(new THREE.BoxGeometry(W - 2.6, Hb - 1.3, D - 2.6), MAT.fabric()); lining.position.y = -0.2; g.add(lining);
+          const rows = [[-Hb * 0.2, Hb * 0.34], [Hb * 0.16, Hb * 0.26]];
+          let list = rowRibs(D / 2, +1, rows, W).concat(rowRibs(-D / 2, -1, rows, W), sideRows(-1, rows, D), sideRows(1, rows, D));
+          list.push([W - 2 * R, 0.9, rh + 0.8, 0, -Hb * 0.02, D / 2 + rh / 2 - 0.4, 0.3], [W - 2 * R, 0.9, rh + 0.8, 0, -Hb * 0.02, -D / 2 - rh / 2 + 0.4, 0.3]); // 가로 줄
+          g.add(ribs(list, ribMat));
+          // 안쪽 포켓 2개
+          [-W * 0.22, W * 0.22].forEach((x) => g.add(box(W * 0.3, Hb * 0.5, 2.2, 0.5, MAT.fabric2(), x, -Hb * 0.1, -D / 2 + 2.6, 1)));
+        });
+        // ── 뚜껑
+        addPart("lid", "뚜껑 (위로 열림)", "shell", "shell", new THREE.Vector3(0, yLc, 0), W * 0.3, "lid", (g) => {
+          const plane = new THREE.Plane();
+          g.add(mesh(rbox(W, Hl, D, R, 6), MAT.shell(col.hex, col.metal, plane), 0, 0, 0));
+          shellPlanes.push({ plane, n: new THREE.Vector3(0, 1, 0), p: new THREE.Vector3(0, -Hl / 2 + 0.06, 0), obj: g });
+          const lining = new THREE.Mesh(new THREE.BoxGeometry(W - 2.6, Hl - 1.3, D - 2.6), MAT.fabric()); lining.position.y = 0.2; g.add(lining);
+          const rows = [[Hl * 0.08, Hl * 0.5]];
+          let list = rowRibs(D / 2, +1, rows, W).concat(rowRibs(-D / 2, -1, rows, W), sideRows(-1, rows, D), sideRows(1, rows, D));
+          // 뚜껑 윗면 짧은 리브 (가운데 손잡이 자리 비움)
+          const n = Math.floor((W - 2 * R - 1) / pitch), span = (n - 1) * pitch;
+          for (let i = 0; i < n; i++) { const x = -span / 2 + i * pitch; if (Math.abs(x) < W * 0.17) continue; list.push([rw, rh + 0.8, D * 0.28, x, Hl / 2 + rh / 2 - 0.4, D * 0.22, 0.6], [rw, rh + 0.8, D * 0.28, x, Hl / 2 + rh / 2 - 0.4, -D * 0.22, 0.6]); }
+          g.add(ribs(list, ribMat));
+          // 뚜껑 안쪽 오거나이저 포켓
+          [-W * 0.3, 0, W * 0.3].forEach((x, i) => g.add(box(W * 0.24, Hl * 0.55, 1.8, 0.4, i === 1 ? MAT.mesh() : MAT.fabric2(), x, 0.1, D * 0.18, 1)));
+        });
+        // ── 알루미늄 띠 2줄 (아래 띠는 바디, 위 띠는 뚜껑)
+        const bt = 2.0, bd = 1.6;
+        const bandRing = (g, yLocal) => { // 네 변 띠 (속이 비어야 열었을 때 안이 보여요)
+          const zo = D / 2 + 0.3, xo = W / 2 + 0.3;
+          g.add(box(W + 0.6, bt, bd, 0.4, MAT.alu(), 0, yLocal, zo - bd / 2, 2));
+          g.add(box(W + 0.6, bt, bd, 0.4, MAT.alu(), 0, yLocal, -zo + bd / 2, 2));
+          g.add(box(bd, bt, D + 0.6, 0.4, MAT.alu(), xo - bd / 2, yLocal, 0, 2));
+          g.add(box(bd, bt, D + 0.6, 0.4, MAT.alu(), -xo + bd / 2, yLocal, 0, 2));
+          g.add(rivets(lineOf([-W / 2 + 4, yLocal, zo], [W / 2 - 4, yLocal, zo], 5).concat(lineOf([-xo, yLocal, -D / 2 + 4], [-xo, yLocal, D / 2 - 4], 5), lineOf([xo, yLocal, -D / 2 + 4], [xo, yLocal, D / 2 - 4], 5)), 0.3));
+        };
+        addPart("band_b", "알루미늄 띠 (바디)", "frame", "band", new THREE.Vector3(0, ySplit - bt * 0.6, 0), W * 0.3, "body", (g) => bandRing(g, 0));
+        addPart("band_l", "알루미늄 띠 (뚜껑)", "frame", "band", new THREE.Vector3(0, ySplit + bt * 0.6, 0), W * 0.3, "lid", (g) => bandRing(g, 0));
+        // ── 코너 가드 (뚜껑 4 · 바디 4)
+        const cs = 3.6;
+        const capsOf = (ey) => [1, -1].flatMap((ex) => [1, -1].map((ez) => ({ x: ex * (W / 2 - 0.3), y: 0, z: ez * (D / 2 - 0.3), ex, ey, ez })));
+        addPart("corner_t", "코너 가드 (뚜껑)", "frame", "corner", new THREE.Vector3(0, yt - 0.3, 0), W * 0.25, "lid", (g) => cornerGuards(g, capsOf(1), cs, cornerMat, false));
+        addPart("corner_b", "코너 가드 (바디)", "frame", "corner", new THREE.Vector3(0, y0 + 0.3, 0), W * 0.25, "body", (g) => cornerGuards(g, capsOf(-1), cs, cornerMat, false));
+        // ── 바퀴
+        [["wheel_fl", "앞바퀴 (왼쪽)", -1, 1], ["wheel_fr", "앞바퀴 (오른쪽)", 1, 1], ["wheel_bl", "뒷바퀴 (왼쪽)", -1, -1], ["wheel_br", "뒷바퀴 (오른쪽)", 1, -1]].forEach(([id, label, sx, sz]) => {
+          addPart(id, label, "wheel", "wheel", new THREE.Vector3(sx * (W / 2 - 4.6), y0, sz * (D / 2 - 4.6)), 6.5, "body", (g) => g.add(caster(wr, col.hex, MAT.black())));
+        });
+        // ── 핸들: 3단 트롤리(뒤쪽) + 뚜껑 윗손잡이
+        const hx = W * 0.14, ext = Hs * 0.95;
+        addPart("trolley", "3단 트롤리", "handle", "handle", new THREE.Vector3(0, ySplit - Hb * 0.35, zB - 1.6), Math.max(9, hx), "body", (g) => g.add(trolley(ext, hx, plastic, 3)));
+        addPart("topgrip", "윗손잡이 (메탈)", "handle", "grip", new THREE.Vector3(0, yt, 0), 6, "lid", (g) => {
+          g.add(box(14, 1.0, 4.6, 0.3, MAT.black(), 0, 0.2, 0, 2));
+          g.add(box(12, 1.4, 1.8, 0.6, MAT.alu(), 0, 1.2, 0, 2));
+          [-4.6, 4.6].forEach((x) => g.add(box(1.4, 1.2, 1.8, 0.3, MAT.aluDark(), x, 0.5, 0, 1)));
+        });
+        // ── 잠금: 앞면 래치 2개 + 로고 배지
+        addPart("latch_l", "TSA 래치 (왼쪽)", "lock", "lock", new THREE.Vector3(-W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z")));
+        addPart("latch_r", "TSA 래치 (오른쪽)", "lock", "lock", new THREE.Vector3(W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z")));
+        addPart("badge", "로고 배지", "lock", "badge", new THREE.Vector3(0, yt + 0.3, D * 0.3), 4.5, "lid", (g) => {
+          g.add(box(4.2, 0.6, 4.2, 0.5, MAT.alu(), 0, 0, 0, 2));
+          const lp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: 0x333333, metalness: 0.5, roughness: 0.4 }));
+          lp.rotation.x = -Math.PI / 2; lp.position.y = 0.32; g.add(lp);
+        });
+        hinge = { pivot: new THREE.Vector3(0, ySplit, zB), axis: "x", angle: -1.3, key: "lid" };
+        dims.total = yt + ext * 0.45;
       }
 
       /* ───────────── 카메라 ───────────── */
+      const DESK = () => innerWidth >= 960; // 오른쪽 패널 레이아웃
+      const PANEL = 424;
       function viewParams() {
-        const mobile = innerWidth < 700;
-        return { dist: dims.total * (mobile ? 4.4 : innerHeight < 720 ? 3.1 : 2.6), ty: dims.total * (mobile ? 0.35 : 0.42) };
+        const mobile = innerWidth < 700, t = dims.total, wide = dims.W > dims.Ht;
+        const h = innerHeight, fw = DESK() ? innerWidth - PANEL : innerWidth;
+        // 휴대폰의 모델 선택·완성 화면: 아래 패널 위의 빈 공간에 캐리어 전체가 들어오도록 거리와 높이를 계산해요
+        const sheet = mobile ? ($("result").classList.contains("on") ? $("result").firstElementChild : $("pick").classList.contains("on") ? $("pick").querySelector(".sheet") : null) : null;
+        if (sheet) {
+          const fr = Math.max(0.28, Math.min(0.6, sheet.offsetTop / h)); // 패널 윗변 위치(화면 높이 비율)
+          const top = 0.09; // 상단 로고 줄
+          const tanH = Math.tan(((camera.fov / 2) * Math.PI) / 180), fore = Math.cos(Math.PI / 2 - 1.12);
+          const span = Math.max(t, wide ? dims.W * 1.15 : 0);
+          const dist = span / (2 * tanH * (fr - top) * 0.95);
+          const ppu = 0.5 / (dist * tanH); // 세계 1단위 = 화면 높이의 몇 배
+          const ty = t * 0.47 - (0.5 - (fr + top) / 2) / ppu / fore;
+          return { dist, ty };
+        }
+        const k = mobile ? 4.4 : fw / h < 0.9 ? 3.6 : h < 720 ? 3.2 : 2.9;
+        return { dist: t * k * (wide ? 1.25 : 1), ty: t * (mobile ? 0.2 : DESK() ? 0.45 : 0.34) };
       }
-      function setTarget() {
-        controls.target.set(0, viewParams().ty, 0);
-      }
-      function fitCamera(instant) {
-        const { dist, ty } = viewParams();
+      function setTarget() { controls.target.set(0, viewParams().ty, 0); }
+      function camPos(theta, phi, k = 1) { return new THREE.Vector3().setFromSphericalCoords(viewParams().dist * k, phi, theta).add(controls.target); }
+      function fitCamera(instant, theta = 0.55, phi = 1.14) {
+        const { dist } = viewParams();
         setTarget();
-        controls.minDistance = dist * 0.5;
-        controls.maxDistance = dist * 1.5;
-        const to = new THREE.Vector3(dist * 0.5, ty + dims.total * 0.35, dist * 0.86);
-        if (instant) {
-          camera.position.copy(to);
-          controls.update();
-        } else tweenCam(camera.position.clone(), to, 700);
+        controls.minDistance = dist * 0.45;
+        controls.maxDistance = dist * 1.7;
+        const to = camPos(theta, phi);
+        if (instant) { camera.position.copy(to); controls.update(); } else tweenCam(camera.position.clone(), to, 700);
       }
-      function tweenCam(from, to, dur) {
-        addTween({
-          dur,
-          ease: easeOut,
-          step: (t) => {
-            camera.position.lerpVectors(from, to, t);
-          },
-        });
-      }
+      function tweenCam(from, to, dur) { return addTween({ dur, ease: easeOut, step: (t) => camera.position.lerpVectors(from, to, t) }); }
       function faceSlot(slotWorld, dur = 600) {
-        // 부품 자리를 카메라 쪽으로 돌리기
         const t = controls.target;
-        const sph = new THREE.Spherical().setFromVector3(
-          camera.position.clone().sub(t),
-        );
+        const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(t));
         const want = Math.atan2(slotWorld.x - t.x, slotWorld.z - t.z);
         let d = want - sph.theta;
         while (d > Math.PI) d -= 2 * Math.PI;
         while (d < -Math.PI) d += 2 * Math.PI;
+        if (Math.abs(d) < 0.35) return;
         const th0 = sph.theta;
-        addTween({
-          dur,
-          ease: easeInOut,
-          step: (k) => {
-            sph.theta = th0 + d * k;
-            camera.position
-              .copy(t)
-              .add(new THREE.Vector3().setFromSpherical(sph));
-          },
-        });
+        addTween({ dur, ease: easeInOut, step: (k) => { sph.theta = th0 + d * k; camera.position.copy(t).add(new THREE.Vector3().setFromSpherical(sph)); } });
       }
 
-      /* ───────────── 트윈 ───────────── */
+      /* ───────────── 트윈 · 파티클 ───────────── */
       const tweens = [];
-      const easeOut = (t) => 1 - Math.pow(1 - t, 3),
-        easeInOut = (t) =>
-          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-        easeBack = (t) => {
-          const c = 1.6;
-          return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
-        };
-      function addTween(tw) {
-        tw.t0 = performance.now();
-        tweens.push(tw);
-        return new Promise((res) => {
-          tw.done = res;
-        });
-      }
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3), easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), easeBack = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+      function addTween(tw) { tw.t0 = performance.now(); tweens.push(tw); return new Promise((res) => { tw.done = res; }); }
       function runTweens(now) {
         for (let i = tweens.length - 1; i >= 0; i--) {
-          const tw = tweens[i];
-          let k = Math.min(1, (now - tw.t0) / tw.dur);
+          const tw = tweens[i], k = Math.min(1, (now - tw.t0) / tw.dur);
           tw.step((tw.ease || easeOut)(k));
-          if (k >= 1) {
-            tweens.splice(i, 1);
-            tw.done && tw.done();
-          }
+          if (k >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
         }
       }
-
-      /* ───────────── 파티클 ───────────── */
       const bursts = [];
       function burst(pos, n = 36, color = 0xf1cf8f, speed = 28) {
-        const g = new THREE.BufferGeometry();
-        const p = new Float32Array(n * 3),
-          v = [];
+        const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = [];
         for (let i = 0; i < n; i++) {
-          p[i * 3] = pos.x;
-          p[i * 3 + 1] = pos.y;
-          p[i * 3 + 2] = pos.z;
-          const th = Math.random() * Math.PI * 2,
-            ph = Math.acos(2 * Math.random() - 1),
-            sp = speed * (0.4 + Math.random());
-          v.push(
-            new THREE.Vector3(
-              Math.sin(ph) * Math.cos(th) * sp,
-              Math.cos(ph) * sp + speed * 0.4,
-              Math.sin(ph) * Math.sin(th) * sp,
-            ),
-          );
+          p[i * 3] = pos.x; p[i * 3 + 1] = pos.y; p[i * 3 + 2] = pos.z;
+          const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = speed * (0.4 + Math.random());
+          v.push(new THREE.Vector3(Math.sin(ph) * Math.cos(th) * sp, Math.cos(ph) * sp + speed * 0.4, Math.sin(ph) * Math.sin(th) * sp));
         }
         g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-        const m = new THREE.PointsMaterial({
-          color,
-          size: 2.2,
-          transparent: true,
-          opacity: 1,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          sizeAttenuation: true,
-        });
-        const pts = new THREE.Points(g, m);
+        const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size: 2.2, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
         scene.add(pts);
         bursts.push({ pts, v, t0: performance.now(), life: 900 });
       }
       function confetti() {
-        for (let i = 0; i < 4; i++)
-          setTimeout(
-            () =>
-              burst(
-                new THREE.Vector3(
-                  (Math.random() - 0.5) * dims.W * 1.4,
-                  dims.total * (0.6 + Math.random() * 0.6),
-                  (Math.random() - 0.5) * dims.D,
-                ),
-                60,
-                [0xf1cf8f, 0xffffff, 0xd9a85c, 0x7fd1a8][i % 4],
-                40,
-              ),
-            i * 160,
-          );
+        for (let i = 0; i < 5; i++) setTimeout(() => burst(new THREE.Vector3((Math.random() - 0.5) * dims.W * 1.4, dims.Ht * (0.5 + Math.random() * 0.6), (Math.random() - 0.5) * dims.D), 60, [0xf1cf8f, 0xffffff, 0xd9a85c, 0x7fd1a8, 0xf05a23][i % 5], 40), i * 150);
       }
       function runBursts(now) {
         for (let i = bursts.length - 1; i >= 0; i--) {
-          const b = bursts[i],
-            k = (now - b.t0) / b.life;
-          if (k >= 1) {
-            scene.remove(b.pts);
-            b.pts.geometry.dispose();
-            b.pts.material.dispose();
-            bursts.splice(i, 1);
-            continue;
-          }
-          const a = b.pts.geometry.attributes.position;
-          const dt = 1 / 60;
-          for (let j = 0; j < b.v.length; j++) {
-            b.v[j].y -= 60 * dt;
-            a.array[j * 3] += b.v[j].x * dt;
-            a.array[j * 3 + 1] += b.v[j].y * dt;
-            a.array[j * 3 + 2] += b.v[j].z * dt;
-          }
+          const b = bursts[i], k = (now - b.t0) / b.life;
+          if (k >= 1) { scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); bursts.splice(i, 1); continue; }
+          const a = b.pts.geometry.attributes.position, dt = 1 / 60;
+          for (let j = 0; j < b.v.length; j++) { b.v[j].y -= 60 * dt; a.array[j * 3] += b.v[j].x * dt; a.array[j * 3 + 1] += b.v[j].y * dt; a.array[j * 3 + 2] += b.v[j].z * dt; }
           a.needsUpdate = true;
           b.pts.material.opacity = 1 - k;
           b.pts.material.size = 2.2 * (1 - k * 0.5);
         }
       }
-      function flash() {
-        const f = document.getElementById("flash");
-        f.style.opacity = 1;
-        setTimeout(() => (f.style.opacity = 0), 120);
-      }
+      function flash() { const f = document.getElementById("flash"); f.style.opacity = 1; setTimeout(() => (f.style.opacity = 0), 120); }
 
-      /* ───────────── 슬롯 힌트 ───────────── */
-      const hint = new THREE.Mesh(
-        new THREE.RingGeometry(5.2, 6.4, 48),
-        new THREE.MeshBasicMaterial({
-          color: 0xf1cf8f,
-          transparent: true,
-          opacity: 0.9,
-          side: THREE.DoubleSide,
-          depthTest: false,
-        }),
-      );
-      hint.visible = false;
-      hint.renderOrder = 10;
-      scene.add(hint);
-      const hintDot = new THREE.Mesh(
-        new THREE.CircleGeometry(2.2, 24),
-        new THREE.MeshBasicMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.8,
-          depthTest: false,
-        }),
-      );
-      hintDot.visible = false;
-      hintDot.renderOrder = 11;
-      scene.add(hintDot);
+      /* ───────────── 자리 힌트 (링 + 고스트) ───────────── */
+      const hint = new THREE.Mesh(new THREE.RingGeometry(5.2, 6.4, 48), new THREE.MeshBasicMaterial({ color: 0xf1cf8f, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false }));
+      hint.visible = false; hint.renderOrder = 10; scene.add(hint);
+      const hintDot = new THREE.Mesh(new THREE.CircleGeometry(2.2, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false }));
+      hintDot.visible = false; hintDot.renderOrder = 11; scene.add(hintDot);
+      const ghostMat = new THREE.MeshBasicMaterial({ color: 0xf1cf8f, transparent: true, opacity: 0.2, depthTest: false, depthWrite: false });
+      function ghostOf(p) {
+        if (p.ghost) return p.ghost;
+        const c = p.obj.clone(true);
+        c.traverse((o) => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 8; } });
+        c.position.copy(p.home); c.rotation.set(0, 0, 0); c.scale.setScalar(1); c.visible = false;
+        group.add(c);
+        p.ghost = c;
+        return c;
+      }
 
       /* ───────────── 화면 전환 ───────────── */
       const $ = (id) => document.getElementById(id);
-      const screens = ["intro", "design", "assemble", "result"];
+      const screens = ["intro", "pick", "assemble", "result"];
       function show(id) {
         screens.forEach((s) => $(s).classList.toggle("on", s === id));
-        $("stepLabel").textContent = {
-          intro: "Build Your Own",
-          design: "Step 1 · 설계",
-          assemble: "Step 2 · 조립",
-          result: "Step 3 · 완성",
-        }[id];
+        $("stepLabel").textContent = { intro: "Build Your Own", pick: "Step 1 · 모델", assemble: "Step 2 · 조립", result: "Step 3 · 완성" }[id];
+        resize();
       }
       function toast(msg, cls) {
         const t = $("toast");
-        t.textContent = msg;
-        t.className = "on " + (cls || "");
+        t.textContent = msg; t.className = "on " + (cls || "");
         clearTimeout(toast.h);
         toast.h = setTimeout(() => (t.className = ""), 1400);
       }
+      function banner(k, n, s) {
+        const b = $("stageBanner");
+        $("bannerK").textContent = k; $("bannerN").textContent = n; $("bannerS").textContent = s || "";
+        b.classList.add("on");
+        clearTimeout(banner.h);
+        banner.h = setTimeout(() => b.classList.remove("on"), 1500);
+      }
 
-      /* ───────────── 설계 UI ───────────── */
-      let curTab = "shell";
-      function renderTabs() {
-        $("tabs").innerHTML = GROUPS.map(
-          (g) =>
-            `<button class="tab ${g.id === curTab ? "on" : ""}" data-g="${g.id}">${g.name}</button>`,
-        ).join("");
-        $("tabs")
-          .querySelectorAll(".tab")
-          .forEach(
-            (b) =>
-              (b.onclick = () => {
-                curTab = b.dataset.g;
-                SFX.tap();
-                renderTabs();
-                renderOpts();
-              }),
-          );
-        const on = $("tabs").querySelector(".tab.on");
-        if (on)
-          on.scrollIntoView({
-            inline: "center",
-            block: "nearest",
-            behavior: "smooth",
-          });
+      /* ───────────── 모델 고르기 UI ───────────── */
+      function sizesFor() { return MODELS[state.model].colors[state.color] || []; }
+      function fixSize() { const s = sizesFor(); if (!s.includes(state.size)) state.size = s.reduce((a, b) => (Math.abs(b - state.size) < Math.abs(a - state.size) ? b : a)); }
+      function renderPick() {
+        const M = MODELS[state.model];
+        $("pickName").textContent = state.model; $("pickEn").textContent = M.en; $("pickTag").textContent = M.tag;
+        $("models").innerHTML = Object.entries(MODELS).map(([k, m]) => `<button class="mcard ${k === state.model ? "on" : ""}" data-m="${k}"><span class="nm">${k}</span><span class="en">${m.en}</span><span class="ds">${m.use}</span></button>`).join("");
+        $("models").querySelectorAll(".mcard").forEach((b) => (b.onclick = () => { if (state.model === b.dataset.m) return; state.model = b.dataset.m; if (!MODELS[state.model].colors[state.color]) state.color = Object.keys(MODELS[state.model].colors)[0]; fixSize(); SFX.pick(); rebuild(true, true); renderPick(); }));
+        $("colors").innerHTML = Object.keys(M.colors).map((c) => `<button class="opt ${c === state.color ? "on" : ""}" data-c="${c}"><span class="sw" style="background:#${COLORS[c].hex.toString(16).padStart(6, "0")}"></span><span class="nm">${c}</span></button>`).join("");
+        $("colors").querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (state.color === b.dataset.c) return; state.color = b.dataset.c; fixSize(); SFX.pick(); rebuild(true); renderPick(); }));
+        $("sizes").innerHTML = sizesFor().map((s) => `<button class="opt ${s === state.size ? "on" : ""}" data-s="${s}"><span class="big">${s}<small>인치</small></span><span class="ds">${SIZE_DESC[s] || ""}</span></button>`).join("");
+        $("sizes").querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (state.size === Number(b.dataset.s)) return; state.size = Number(b.dataset.s); SFX.pick(); rebuild(true, true); renderPick(); }));
+        const d = M.dims[state.size];
+        $("pickInfo").textContent = `${M.use} · 실제 크기 약 ${d[0]}×${d[1]}×${d[2]}cm · 조립 부품: ${M.parts} (공식몰 2026-12 기준, 색은 화면용 근사치)`;
+        ["models", "colors", "sizes"].forEach((id) => { const on = $(id).querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); });
       }
-      function renderOpts() {
-        const g = GROUPS.find((x) => x.id === curTab);
-        $("opts").innerHTML = g.opts
-          .map(
-            (o) =>
-              `<button class="opt ${state[g.id] === o.id ? "on" : ""}" data-id="${o.id}">${o.sw !== undefined ? `<span class="sw" style="background:#${o.sw.toString(16).padStart(6, "0")}"></span>` : ""}${o.big ? `<span class="big">${o.big}<small>인치</small></span>` : ""}<span class="nm">${o.name}</span>${o.ds ? `<span class="ds">${o.ds}</span>` : ""}</button>`,
-          )
-          .join("");
-        $("opts")
-          .querySelectorAll(".opt")
-          .forEach(
-            (b) =>
-              (b.onclick = () => {
-                if (state[g.id] === b.dataset.id) return;
-                state[g.id] = b.dataset.id;
-                SFX.pick();
-                rebuild(true);
-                renderOpts();
-              }),
-          );
-        $("evidence").textContent = EVIDENCE[g.id] || "";
-        const on = $("opts").querySelector(".opt.on");
-        if (on)
-          on.scrollIntoView({
-            inline: "center",
-            block: "nearest",
-            behavior: "smooth",
-          });
-      }
-      function rebuild(animate) {
-        const prevTotal = dims.total;
-        buildSuitcase(state);
+      function rebuild(animate, refit) {
+        resetOpen();
+        buildCarrier(state);
         if (animate) {
-          group.scale.setScalar(0.96);
-          addTween({
-            dur: 420,
-            ease: easeBack,
-            step: (t) => group.scale.setScalar(0.96 + 0.04 * t),
-          });
-          if (prevTotal && Math.abs(prevTotal - dims.total) > 1)
-            fitCamera(false);
-          burst(
-            new THREE.Vector3(0, dims.total * 0.55, dims.D / 2 + 6),
-            18,
-            0xf1cf8f,
-            16,
-          );
+          group.scale.setScalar(0.94);
+          addTween({ dur: 460, ease: easeBack, step: (t) => group.scale.setScalar(0.94 + 0.06 * t) });
+          if (refit) fitCamera(false, new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta);
+          burst(new THREE.Vector3(0, dims.Ht * 0.55, dims.D / 2 + 6), 18, 0xf1cf8f, 16);
         }
       }
       function randomize() {
-        GROUPS.forEach((g) => {
-          state[g.id] = g.opts[Math.floor(Math.random() * g.opts.length)].id;
-        });
-        rebuild(true);
-        renderTabs();
-        renderOpts();
+        const names = Object.keys(MODELS);
+        state.model = names[Math.floor(Math.random() * names.length)];
+        const cols = Object.keys(MODELS[state.model].colors);
+        state.color = cols[Math.floor(Math.random() * cols.length)];
+        const sz = sizesFor(); state.size = sz[Math.floor(Math.random() * sz.length)];
+        rebuild(true, true); renderPick();
       }
 
       /* ───────────── 조립 퍼즐 ───────────── */
-      let asm = {
-        on: false,
-        t0: 0,
-        mistakes: 0,
-        picked: null,
-        dragging: false,
-        elapsed: 0,
-      };
+      let asm = { on: false, t0: 0, mistakes: 0, picked: null, dragging: false, elapsed: 0, stage: 0 };
       const ICONS = {
+        shell: `<svg viewBox="0 0 36 36"><rect x="8" y="6" width="20" height="24" rx="4"/><path d="M13 11v14M18 11v14M23 11v14"/></svg>`,
         wheel: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="4"/><path d="M18 7v4M18 25v4M7 18h4M25 18h4"/></svg>`,
         handle: `<svg viewBox="0 0 36 36"><path d="M10 30V12M26 30V12M8 10h20v4H8z"/><path d="M13 30h10"/></svg>`,
         grip: `<svg viewBox="0 0 36 36"><path d="M9 20v-6a9 9 0 0 1 18 0v6"/><path d="M6 20h6v6H6zM24 20h6v6h-6z"/></svg>`,
         corner: `<svg viewBox="0 0 36 36"><path d="M8 28V12a4 4 0 0 1 4-4h16"/><path d="M8 28h8M12 8v8"/></svg>`,
         lock: `<svg viewBox="0 0 36 36"><rect x="9" y="16" width="18" height="13" rx="3"/><path d="M13 16v-4a5 5 0 0 1 10 0v4"/><circle cx="18" cy="23" r="2"/></svg>`,
         band: `<svg viewBox="0 0 36 36"><rect x="7" y="7" width="22" height="22" rx="5"/><path d="M7 18h22"/><path d="M15 15v6M21 15v6"/></svg>`,
-        pocket: `<svg viewBox="0 0 36 36"><rect x="8" y="10" width="20" height="18" rx="3"/><path d="M8 15h20M22 12v3"/></svg>`,
         badge: `<svg viewBox="0 0 36 36"><rect x="9" y="9" width="18" height="18" rx="4"/><path d="M14 20c3-6 5-6 8 0"/></svg>`,
       };
+      const stageParts = (i) => parts.filter((p) => p.stage === STAGES[i].id);
       function renderChips() {
-        $("chips").innerHTML = parts
-          .map(
-            (p) =>
-              `<button class="chip ${p.done ? "done" : ""}" data-id="${p.id}">${ICONS[p.icon] || ICONS.badge}<span>${p.label}</span></button>`,
-          )
-          .join("");
-        $("chips")
-          .querySelectorAll(".chip")
-          .forEach((c) => {
-            c.addEventListener("pointerdown", (e) => {
-              const p = parts.find((x) => x.id === c.dataset.id);
-              if (!p || p.done || asm.dragging) return;
-              e.preventDefault();
-              startDrag(p, e, c);
-            });
-          });
-        const left = parts.filter((p) => !p.done).length;
-        $("trayLeft").textContent = left ? `남은 부품 ${left}개` : "완성!";
-        $("progText").textContent = `${parts.length - left} / ${parts.length}`;
-        $("progBar").style.width =
-          `${((parts.length - left) / parts.length) * 100}%`;
+        const cur = stageParts(asm.stage);
+        $("chips").innerHTML = cur.map((p) => `<button class="chip ${p.done ? "done" : ""}" data-id="${p.id}">${ICONS[p.icon] || ICONS.badge}<span>${p.label}</span></button>`).join("");
+        $("chips").querySelectorAll(".chip").forEach((c) => c.addEventListener("pointerdown", (e) => { const p = parts.find((x) => x.id === c.dataset.id); if (!p || p.done || asm.dragging) return; e.preventDefault(); startDrag(p, e, c); }));
+        const doneAll = parts.filter((p) => p.done).length;
+        $("progBar").style.width = `${(doneAll / parts.length) * 100}%`;
+        $("trayStg").innerHTML = STAGES.map((s, i) => `<i class="${i < asm.stage ? "done" : i === asm.stage ? "cur" : ""}"></i>`).join("");
+      }
+      const STAGE_CAM = [[0.5, 1.12, 1], [0.72, 1.08, 0.95], [0.6, 1.4, 0.95], [0.4, 0.82, 1.05], [1.05, 1.15, 0.85]];
+      function stageCam(i) {
+        let [th, ph, k] = STAGE_CAM[i];
+        if (MODELS[state.model].type === "top" && i === 4) th = 0.3;
+        tweenCam(camera.position.clone(), camPos(th, ph, k), 800);
       }
       function startAssembly() {
         show("assemble");
         controls.autoRotate = false;
-        asm = {
-          on: true,
-          t0: performance.now(),
-          mistakes: 0,
-          picked: null,
-          dragging: false,
-          elapsed: 0,
-        };
-        $("mistakes").textContent = "실수 0";
-        $("timer").textContent = "00:00";
-        // 부품이 공중으로 흩어졌다가 부품함으로 들어가는 연출
+        resetOpen();
+        asm = { on: true, t0: performance.now(), mistakes: 0, picked: null, dragging: false, elapsed: 0, stage: 0 };
+        $("mistakes").textContent = "실수 0"; $("timer").textContent = "00:00";
         parts.forEach((p, i) => {
           p.done = false;
-          const dir = p.home
-            .clone()
-            .sub(new THREE.Vector3(0, dims.yc, 0))
-            .normalize();
-          const far = p.home
-            .clone()
-            .add(dir.multiplyScalar(dims.H * 0.9))
-            .add(new THREE.Vector3(0, 8, 0));
-          const from = p.home.clone();
-          addTween({
-            dur: 650 + i * 40,
-            ease: easeInOut,
-            step: (t) => {
-              p.obj.position.lerpVectors(from, far, t);
-              p.obj.scale.setScalar(1 - 0.6 * t);
-            },
-          }).then(() => {
-            p.obj.visible = false;
-            p.obj.scale.setScalar(1);
-          });
+          const dir = p.home.clone().sub(new THREE.Vector3(0, dims.yc, 0));
+          if (dir.length() < 1) dir.set(0, 1, 0.2);
+          dir.normalize();
+          const far = p.home.clone().add(dir.multiplyScalar(dims.Hs * 0.9)).add(new THREE.Vector3(0, 10, 0)), from = p.home.clone();
+          addTween({ dur: 650 + i * 30, ease: easeInOut, step: (t) => { p.obj.position.lerpVectors(from, far, t); p.obj.scale.setScalar(1 - 0.6 * t); } }).then(() => { if (asm.picked === p) return; p.obj.scale.setScalar(1); p.obj.position.copy(p.home); if (!p.done) p.obj.visible = false; });
         });
         SFX.whoosh();
-        setTimeout(renderChips, 300);
-        if (DEMO) setTimeout(demoAssemble, 1500);
+        bench.visible = true;
+        setTimeout(() => beginStage(0), 900);
+        if (DEMO) setTimeout(demoAssemble, 2600);
       }
-      const ray = new THREE.Raycaster(),
-        ndc = new THREE.Vector2(),
-        plane = new THREE.Plane(),
-        tmp = new THREE.Vector3();
+      function beginStage(i) {
+        asm.stage = i;
+        const S = STAGES[i];
+        banner(`공정 ${i + 1} / ${STAGES.length}`, S.name, S.sub);
+        $("progText").textContent = `공정 ${i + 1} / ${STAGES.length}`;
+        $("trayStage").textContent = `공정 ${i + 1} · ${S.name}`;
+        if (blueprint) blueprint.visible = i === 0;
+        renderChips();
+        stageCam(i);
+        SFX.stage();
+      }
+      const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(), tmp = new THREE.Vector3();
+      const _v = new THREE.Vector3();
+      function toScreen(v3) { _v.copy(v3).project(camera); return { x: ((_v.x + 1) / 2) * innerWidth, y: ((1 - _v.y) / 2) * innerHeight }; }
+      function screenDist(v3, pt) { const s = toScreen(v3); return Math.hypot(s.x - pt.x, s.y - pt.y); }
       function pointerTo3D(e) {
         const r = canvas.getBoundingClientRect();
-        ndc.set(
-          ((e.clientX - r.left) / r.width) * 2 - 1,
-          -((e.clientY - r.top) / r.height) * 2 + 1,
-        );
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
         ray.setFromCamera(ndc, camera);
         const dir = new THREE.Vector3();
         camera.getWorldDirection(dir);
-        plane.setFromNormalAndCoplanarPoint(
-          dir,
-          asm.picked ? asm.picked.slot : controls.target,
-        );
+        plane.setFromNormalAndCoplanarPoint(dir, asm.picked ? asm.picked.slot : controls.target);
         return ray.ray.intersectPlane(plane, tmp) ? tmp.clone() : null;
       }
       function startDrag(p, e, chipEl) {
-        asm.picked = p;
-        asm.dragging = true;
-        controls.enabled = false;
+        asm.picked = p; asm.dragging = true; controls.enabled = false;
+        asm.lastPt = { x: e.clientX, y: e.clientY };
         SFX.pick();
         chipEl.classList.add("picked");
-        chipEl.setPointerCapture && chipEl.setPointerCapture(e.pointerId);
+        try { chipEl.setPointerCapture && chipEl.setPointerCapture(e.pointerId); } catch (err) {}
         p.obj.visible = true;
         p.obj.position.copy(pointerTo3D(e) || p.home);
-        p.obj.scale.setScalar(1.08);
+        p.obj.scale.setScalar(1.06);
         hint.visible = hintDot.visible = true;
-        hint.position.copy(p.slot);
-        hintDot.position.copy(p.slot);
-        hint.scale.setScalar(p.r / 6);
-        hintDot.scale.setScalar(p.r / 6);
-        faceSlot(p.slot, 500);
-        const move = (ev) => {
-          const pt = pointerTo3D(ev);
-          if (pt) p.obj.position.copy(pt);
-        };
-        const up = (ev) => {
-          chipEl.classList.remove("picked");
-          chipEl.removeEventListener("pointermove", move);
-          chipEl.removeEventListener("pointerup", up);
-          chipEl.removeEventListener("pointercancel", up);
-          endDrag(p, chipEl);
-        };
-        chipEl.addEventListener("pointermove", move);
-        chipEl.addEventListener("pointerup", up);
-        chipEl.addEventListener("pointercancel", up);
+        hint.position.copy(p.slot); hintDot.position.copy(p.slot);
+        hint.scale.setScalar(p.r / 6); hintDot.scale.setScalar(p.r / 6);
+        ghostOf(p).visible = true;
+        if (p.stage !== "shell" && p.stage !== "frame") faceSlot(p.slot, 500); // 큰 부품은 카메라를 돌리지 않아요
+        const move = (ev) => { asm.lastPt = { x: ev.clientX, y: ev.clientY }; const pt = pointerTo3D(ev); if (pt) p.obj.position.copy(pt); };
+        const up = () => { chipEl.classList.remove("picked"); chipEl.removeEventListener("pointermove", move); chipEl.removeEventListener("pointerup", up); chipEl.removeEventListener("pointercancel", up); endDrag(p, chipEl); };
+        chipEl.addEventListener("pointermove", move); chipEl.addEventListener("pointerup", up); chipEl.addEventListener("pointercancel", up);
       }
       function endDrag(p, chipEl) {
-        asm.dragging = false;
-        controls.enabled = true;
+        asm.dragging = false; controls.enabled = true;
         hint.visible = hintDot.visible = false;
-        const d = p.obj.position.distanceTo(p.slot),
-          thr = Math.max(p.r * 1.6, dims.H * 0.12);
-        if (d <= thr) {
-          snap(p);
-          return;
-        }
-        // 다른 빈 자리에 가깝게 놓았으면 '틀린 자리'
-        const other = parts.find(
-          (q) =>
-            !q.done &&
-            q !== p &&
-            p.obj.position.distanceTo(q.slot) <=
-              Math.max(q.r * 1.4, dims.H * 0.1),
-        );
-        p.obj.visible = false;
-        p.obj.scale.setScalar(1);
+        if (p.ghost) p.ghost.visible = false;
+        // 화면(픽셀) 거리와 3D 거리 둘 중 하나라도 가까우면 제자리로 인정
+        const thrPx = Math.max(44, Math.min(innerWidth, innerHeight) * 0.09), pt = asm.lastPt || { x: -1e9, y: -1e9 };
+        const d = p.obj.position.distanceTo(p.slot), thr = Math.max(p.r * 1.7, dims.Hs * 0.13);
+        if (d <= thr || screenDist(p.slot, pt) <= thrPx) { snap(p); return; }
+        const other = stageParts(asm.stage).find((q) => !q.done && q !== p && screenDist(q.slot, pt) <= thrPx * 0.9);
+        p.obj.visible = false; p.obj.scale.setScalar(1); p.obj.position.copy(p.home);
         asm.picked = null;
         if (other) {
           asm.mistakes++;
@@ -2164,275 +1130,136 @@
       }
       function snap(p) {
         const from = p.obj.position.clone();
-        p.done = true;
-        asm.picked = null;
-        addTween({
-          dur: 320,
-          ease: easeBack,
-          step: (t) => {
-            p.obj.position.lerpVectors(from, p.home, t);
-            p.obj.scale.setScalar(1.08 - 0.08 * t);
-          },
-        }).then(() => {
-          p.obj.position.copy(p.home);
-          p.obj.scale.setScalar(1);
-        });
+        p.done = true; asm.picked = null;
+        addTween({ dur: 320, ease: easeBack, step: (t) => { p.obj.position.lerpVectors(from, p.home, t); p.obj.scale.setScalar(1.06 - 0.06 * t); } }).then(() => { p.obj.position.copy(p.home); p.obj.scale.setScalar(1); });
         burst(p.slot.clone(), 34, 0xf1cf8f, 26);
         flash();
-        SFX.snap();
+        p.stage === "shell" || p.stage === "frame" ? SFX.clank() : SFX.snap();
         toast(`${p.label} 장착!`, "ok");
         renderChips();
-        if (parts.every((q) => q.done)) setTimeout(finish, 500);
+        afterSnap();
+      }
+      function afterSnap() {
+        if (!stageParts(asm.stage).every((q) => q.done)) return;
+        if (asm.stage >= STAGES.length - 1) { setTimeout(finish, 500); return; }
+        toast(`공정 ${asm.stage + 1} 완료!`, "ok");
+        setTimeout(() => beginStage(asm.stage + 1), 700);
       }
       async function demoAssemble() {
-        for (const p of parts) {
-          p.obj.visible = true;
-          const from = p.home
-            .clone()
-            .add(
-              new THREE.Vector3(
-                (Math.random() - 0.5) * 60,
-                30 + Math.random() * 20,
-                40,
-              ),
-            );
-          p.obj.position.copy(from);
-          faceSlot(p.slot, 400);
-          await addTween({
-            dur: 650,
-            ease: easeInOut,
-            step: (t) => p.obj.position.lerpVectors(from, p.home, t),
-          });
-          p.done = true;
-          burst(p.slot.clone(), 30);
-          SFX.snap();
-          renderChips();
-          await new Promise((r) => setTimeout(r, 180));
+        for (let i = 0; i < STAGES.length; i++) {
+          if (i > 0) { beginStage(i); await new Promise((r) => setTimeout(r, 900)); }
+          for (const p of stageParts(i)) {
+            p.obj.visible = true;
+            const from = p.home.clone().add(new THREE.Vector3((Math.random() - 0.5) * 60, 30 + Math.random() * 20, 40));
+            p.obj.position.copy(from);
+            faceSlot(p.slot, 400);
+            await addTween({ dur: 600, ease: easeInOut, step: (t) => p.obj.position.lerpVectors(from, p.home, t) });
+            p.done = true;
+            burst(p.slot.clone(), 30); SFX.snap(); renderChips();
+            await new Promise((r) => setTimeout(r, 160));
+          }
         }
         setTimeout(finish, 500);
       }
 
-      /* ───────────── 완성 ───────────── */
-      function fmtTime(ms) {
-        const s = Math.floor(ms / 1000);
-        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      /* ───────────── 열어보기 ───────────── */
+      let opened = false, pivotG = null;
+      function hingeParts() { return parts.filter((p) => p.attach === hinge.key); }
+      async function toggleOpen() {
+        if (!hinge || asm.on || toggleOpen.busy) return;
+        toggleOpen.busy = true;
+        SFX.open();
+        if (!pivotG) { pivotG = new THREE.Group(); group.add(pivotG); }
+        pivotG.position.copy(hinge.pivot);
+        if (!opened) hingeParts().forEach((p) => pivotG.attach(p.obj));
+        const from = opened ? hinge.angle : 0, to = opened ? 0 : hinge.angle;
+        opened = !opened;
+        $("openBtn").textContent = opened ? "닫기" : "열어보기";
+        $("openBtn").classList.toggle("on", opened);
+        await addTween({ dur: 950, ease: easeInOut, step: (k) => { pivotG.rotation[hinge.axis] = from + (to - from) * k; } });
+        if (!opened) { pivotG.rotation.set(0, 0, 0); hingeParts().forEach((p) => { group.attach(p.obj); p.obj.position.copy(p.home); p.obj.rotation.set(0, 0, 0); }); }
+        toggleOpen.busy = false;
       }
-      function closestModel(st) {
-        const cname = colorOf(st.color).name,
-          fam = colorOf(st.color).fam,
-          size = Number(st.size);
-        let best = null;
-        for (const [m, info] of Object.entries(CATALOG))
-          for (const [c, sizes] of Object.entries(info.colors))
-            for (const sz of sizes) {
-              let sc = 0;
-              sc += sz === size ? 4 : -Math.abs(sz - size) / 3;
-              if (c === cname) sc += 5;
-              else if ((COLORS.find((x) => x.name === c) || {}).fam === fam)
-                sc += 2.2;
-              if (st.frame === "alu") sc += m === "톨디" ? 2.5 : -0.5;
-              else if (m === "톨디") sc -= 1;
-              if (st.pocket === "front")
-                sc += m === "샤힌" || m === "타프" ? 2 : 0;
-              else if (m === "샤힌") sc -= 0.8;
-              if (st.shell === "cube" && (m === "톨디" || m === "타프"))
-                sc += 0.8;
-              if (st.shell === "stripe" && m === "벌컨") sc += 0.8;
-              if (st.shell === "smooth" && (m === "아덴트" || m === "파비스"))
-                sc += 0.8;
-              if (!best || sc > best.sc) best = { sc, m, c, sz, en: info.en };
-            }
-        return best;
+      function resetOpen() {
+        if (pivotG) { group.remove(pivotG); pivotG = null; }
+        opened = false;
+        $("openBtn").textContent = "열어보기"; $("openBtn").classList.remove("on");
       }
+
+      /* ───────────── 완성 카드 ───────────── */
+      function fmtTime(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+      function grade(ms, mistakes) { const s = ms / 1000; if (mistakes === 0 && s <= 100) return "마스터 빌더"; if (mistakes <= 1 && s <= 180) return "숙련 기술자"; if (mistakes <= 3 && s <= 300) return "기술자"; return "견습 기술자"; }
       // 응모 번호 = SKB-{완주 시각(분, 36진수 5자)}{무작위 2자}-{확인 2자}. 확인 2자는 check()로 다시 계산해 맞는지 볼 수 있어요.
       function check(s) {
         let h = 0x811c9dc5;
-        for (const ch of s + "|STARKSEIN-BUILD-2026") {
-          h ^= ch.charCodeAt(0);
-          h = Math.imul(h, 0x01000193) >>> 0;
-        }
+        for (const ch of s + "|STARKSEIN-BUILD-2026") { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
         return (h % 1296).toString(36).toUpperCase().padStart(2, "0");
       }
       function makeCode() {
-        const m = Math.floor(Date.now() / 60000)
-          .toString(36)
-          .toUpperCase()
-          .padStart(5, "0")
-          .slice(-5);
-        const r = Math.floor(Math.random() * 1296)
-          .toString(36)
-          .toUpperCase()
-          .padStart(2, "0");
+        const m = Math.floor(Date.now() / 60000).toString(36).toUpperCase().padStart(5, "0").slice(-5);
+        const r = Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, "0");
         return `SKB-${m}${r}-${check(m + r)}`;
       }
-      const logoWord = new Image();
-      logoWord.src = "img/logo_word.png";
-      const logoMark = new Image();
-      logoMark.src = "img/logo_mark.png";
-
       function snapshot() {
-        // 카드용 3D 스냅샷: 정사각형 화면으로 잠시 바꿔 캐리어 전체가 들어오게 찍어요
-        const saved = camera.position.clone(),
-          st = controls.target.clone(),
-          aspect = camera.aspect,
-          hv = hint.visible,
-          dv = hintDot.visible;
-        hint.visible = hintDot.visible = false;
+        const saved = camera.position.clone(), st = controls.target.clone(), aspect = camera.aspect, hv = hint.visible, dv = hintDot.visible, bv = bench.visible;
+        hint.visible = hintDot.visible = bench.visible = false;
         renderer.setSize(1000, 1000, false);
-        camera.aspect = 1;
-        camera.updateProjectionMatrix();
-        const dist = dims.total * 2.75;
+        camera.clearViewOffset(); camera.aspect = 1; camera.updateProjectionMatrix();
+        const wide = dims.W > dims.Ht, dist = dims.total * (wide ? 3.3 : 2.75);
         camera.position.set(dist * 0.58, dims.total * 0.7, dist * 0.8);
-        camera.lookAt(0, dims.total * 0.52, 0);
+        camera.lookAt(0, dims.total * 0.5, 0);
         renderer.render(scene, camera);
-        const c = document.createElement("canvas");
-        c.width = c.height = 1000;
+        const c = document.createElement("canvas"); c.width = c.height = 1000;
         c.getContext("2d").drawImage(renderer.domElement, 0, 0, 1000, 1000);
-        camera.position.copy(saved);
-        controls.target.copy(st);
-        camera.aspect = aspect;
-        camera.updateProjectionMatrix();
+        camera.position.copy(saved); controls.target.copy(st); camera.aspect = aspect; camera.updateProjectionMatrix();
         resize();
-        hint.visible = hv;
-        hintDot.visible = dv;
+        hint.visible = hv; hintDot.visible = dv; bench.visible = bv;
         return c;
       }
-      function roundRect(g, x, y, w, h, r) {
-        g.beginPath();
-        g.moveTo(x + r, y);
-        g.arcTo(x + w, y, x + w, y + h, r);
-        g.arcTo(x + w, y + h, x, y + h, r);
-        g.arcTo(x, y + h, x, y, r);
-        g.arcTo(x, y, x + w, y, r);
-        g.closePath();
-      }
+      function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
       async function makeCard(res) {
         await document.fonts.ready;
-        const W = 1080,
-          H = 1920,
-          c = document.createElement("canvas");
-        c.width = W;
-        c.height = H;
+        const W = 1080, H = 1920, c = document.createElement("canvas");
+        c.width = W; c.height = H;
         const g = c.getContext("2d");
         const bg = g.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, "#1c2026");
-        bg.addColorStop(0.55, "#121417");
-        bg.addColorStop(1, "#0b0c0e");
-        g.fillStyle = bg;
-        g.fillRect(0, 0, W, H);
+        bg.addColorStop(0, "#1c2026"); bg.addColorStop(0.55, "#121417"); bg.addColorStop(1, "#0b0c0e");
+        g.fillStyle = bg; g.fillRect(0, 0, W, H);
         const rg = g.createRadialGradient(540, 760, 40, 540, 760, 620);
-        rg.addColorStop(0, "rgba(217,168,92,.28)");
-        rg.addColorStop(1, "rgba(217,168,92,0)");
-        g.fillStyle = rg;
-        g.fillRect(0, 0, W, H);
-        g.strokeStyle = "rgba(217,168,92,.75)";
-        g.lineWidth = 3;
-        roundRect(g, 44, 44, W - 88, H - 88, 30);
-        g.stroke();
-        g.strokeStyle = "rgba(217,168,92,.3)";
-        g.lineWidth = 1;
-        roundRect(g, 58, 58, W - 116, H - 116, 24);
-        g.stroke();
-        // 로고
-        g.save();
-        g.filter = "invert(1) brightness(1.15)";
+        rg.addColorStop(0, "rgba(217,168,92,.28)"); rg.addColorStop(1, "rgba(217,168,92,0)");
+        g.fillStyle = rg; g.fillRect(0, 0, W, H);
+        g.strokeStyle = "rgba(217,168,92,.75)"; g.lineWidth = 3; roundRect(g, 44, 44, W - 88, H - 88, 30); g.stroke();
+        g.strokeStyle = "rgba(217,168,92,.3)"; g.lineWidth = 1; roundRect(g, 58, 58, W - 116, H - 116, 24); g.stroke();
+        g.save(); g.filter = "invert(1) brightness(1.15)";
         try {
-          if (logoMark.complete && logoMark.naturalWidth)
-            g.drawImage(logoMark, 540 - 150, 110, 52, 52);
-          if (logoWord.complete && logoWord.naturalWidth) {
-            const lw = 200,
-              lh = (lw * logoWord.naturalHeight) / logoWord.naturalWidth;
-            g.drawImage(logoWord, 540 - 150 + 64, 110 + 26 - lh / 2, lw, lh);
-          }
+          if (logoMark.complete && logoMark.naturalWidth) g.drawImage(logoMark, 540 - 150, 110, 52, 52);
+          if (logoWord.complete && logoWord.naturalWidth) { const lw = 200, lh = (lw * logoWord.naturalHeight) / logoWord.naturalWidth; g.drawImage(logoWord, 540 - 150 + 64, 110 + 26 - lh / 2, lw, lh); }
         } catch (e) {}
         g.restore();
         g.textAlign = "center";
-        g.fillStyle = "#d9a85c";
-        g.font = "italic 600 30px 'Cormorant Garamond', serif";
-        g.fillText("BUILD YOUR OWN · 캐리어 공방", 540, 215);
-        g.fillStyle = "#eef0f1";
-        g.font = "400 78px 'Black Han Sans', sans-serif";
-        g.fillText("나만의 캐리어 완성", 540, 300);
-        // 3D 스냅샷
+        g.fillStyle = "#d9a85c"; g.font = "italic 600 30px 'Cormorant Garamond', serif"; g.fillText("BUILD YOUR OWN · 캐리어 공방", 540, 215);
+        g.fillStyle = "#eef0f1"; g.font = "400 78px 'Black Han Sans', sans-serif"; g.fillText("나만의 캐리어 완성", 540, 300);
         const snap = snapshot();
-        g.save();
-        g.shadowColor = "rgba(0,0,0,.6)";
-        g.shadowBlur = 60;
-        g.shadowOffsetY = 30;
-        g.drawImage(snap, 90, 330, 900, 900);
-        g.restore();
-        // 조합
-        const cn = colorOf(state.color).name;
-        const lines = [
-          ["사이즈", state.size + "인치"],
-          ["색상", cn],
-          ["쉘", NAME("shell", state.shell)],
-          ["여닫이", NAME("frame", state.frame)],
-          ["바퀴", NAME("wheel", state.wheel)],
-          ["핸들", NAME("handle", state.handle)],
-          ["코너", NAME("corner", state.corner)],
-          ["잠금", NAME("lock", state.lock)],
-          ["앞포켓", NAME("pocket", state.pocket)],
-        ];
-        g.textAlign = "left";
+        g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 60; g.shadowOffsetY = 30; g.drawImage(snap, 90, 330, 900, 900); g.restore();
+        const M = MODELS[state.model], d = M.dims[state.size];
         let y = 1290;
-        const colX = [100, 560];
-        lines.forEach((l, i) => {
-          const x = colX[i % 2];
-          if (i % 2 === 0 && i) y += 54;
-          g.fillStyle = "#9aa0a6";
-          g.font = "500 24px 'IBM Plex Sans KR', sans-serif";
-          g.fillText(l[0], x, y);
-          g.fillStyle = "#eef0f1";
-          g.font = "700 27px 'IBM Plex Sans KR', sans-serif";
-          g.fillText(l[1], x + 110, y);
-        });
-        y += 70;
-        g.fillStyle = "rgba(217,168,92,.14)";
-        roundRect(g, 90, y - 36, 900, 62, 16);
-        g.fill();
-        g.textAlign = "center";
-        g.fillStyle = "#f1cf8f";
-        g.font = "700 26px 'IBM Plex Sans KR', sans-serif";
-        g.fillText(
-          `가장 가까운 실제 모델 · 스탁사인 ${res.model.m} ${res.model.c} ${res.model.sz}인치`,
-          540,
-          y + 6,
-        );
-        y += 86;
-        g.fillStyle = "#9aa0a6";
-        g.font = "500 24px 'IBM Plex Sans KR', sans-serif";
-        g.fillText(
-          `조립 ${fmtTime(res.ms)} · 실수 ${res.mistakes}회 · ${res.date}`,
-          540,
-          y,
-        );
-        // 응모 번호
-        y += 44;
-        g.fillStyle = "rgba(255,255,255,.05)";
-        roundRect(g, 150, y, 780, 116, 20);
-        g.fill();
-        g.strokeStyle = "rgba(217,168,92,.6)";
-        g.lineWidth = 2;
-        roundRect(g, 150, y, 780, 116, 20);
-        g.stroke();
-        g.fillStyle = "#9aa0a6";
-        g.font = "500 22px 'IBM Plex Sans KR', sans-serif";
-        g.fillText("응모 번호", 540, y + 36);
-        g.fillStyle = "#f1cf8f";
-        g.font = "700 50px 'IBM Plex Mono', monospace";
-        g.fillText(res.code, 540, y + 92);
-        y += 170;
-        g.fillStyle = "#eef0f1";
-        g.font = "700 26px 'IBM Plex Sans KR', sans-serif";
-        g.fillText("@starksein_travels", 540, y);
-        g.fillStyle = "#9aa0a6";
-        g.font = "500 22px 'IBM Plex Sans KR', sans-serif";
-        g.fillText(
-          "이 카드를 스토리에 올리고 @starksein_travels 를 태그하면 응모 완료",
-          540,
-          y + 40,
-        );
+        g.fillStyle = "#f1cf8f"; g.font = "400 54px 'Black Han Sans', sans-serif"; g.fillText(`스탁사인 ${state.model}`, 540, y);
+        g.fillStyle = "#d9a85c"; g.font = "italic 600 30px 'Cormorant Garamond', serif"; g.fillText(M.en, 540, y + 40);
+        y += 96;
+        g.fillStyle = "#eef0f1"; g.font = "700 30px 'IBM Plex Sans KR', sans-serif"; g.fillText(`${state.color} · ${state.size}인치 · 약 ${d[0]}×${d[1]}×${d[2]}cm`, 540, y);
+        y += 50;
+        g.fillStyle = "#9aa0a6"; g.font = "500 25px 'IBM Plex Sans KR', sans-serif"; g.fillText(`5공정 · 부품 ${parts.length}개 조립 · ${fmtTime(res.ms)} · 실수 ${res.mistakes}회`, 540, y);
+        y += 58;
+        g.fillStyle = "rgba(217,168,92,.14)"; roundRect(g, 190, y - 36, 700, 62, 16); g.fill();
+        g.fillStyle = "#f1cf8f"; g.font = "700 27px 'IBM Plex Sans KR', sans-serif"; g.fillText(`조립 등급 · ${res.grade}`, 540, y + 6);
+        y += 72;
+        g.fillStyle = "rgba(255,255,255,.05)"; roundRect(g, 150, y, 780, 116, 20); g.fill();
+        g.strokeStyle = "rgba(217,168,92,.6)"; g.lineWidth = 2; roundRect(g, 150, y, 780, 116, 20); g.stroke();
+        g.fillStyle = "#9aa0a6"; g.font = "500 22px 'IBM Plex Sans KR', sans-serif"; g.fillText("응모 번호", 540, y + 36);
+        g.fillStyle = "#f1cf8f"; g.font = "700 50px 'IBM Plex Mono', monospace"; g.fillText(res.code, 540, y + 92);
+        y += 166;
+        g.fillStyle = "#eef0f1"; g.font = "700 26px 'IBM Plex Sans KR', sans-serif"; g.fillText("@starksein_travels", 540, y);
+        g.fillStyle = "#9aa0a6"; g.font = "500 22px 'IBM Plex Sans KR', sans-serif"; g.fillText(`이 카드를 스토리에 올리고 @starksein_travels 를 태그하면 응모 완료 · ${res.date}`, 540, y + 40);
         return c;
       }
       let lastCard = null;
@@ -2440,147 +1267,77 @@
         asm.on = false;
         asm.elapsed = performance.now() - asm.t0;
         controls.enabled = true;
-        SFX.done();
-        confetti();
-        flash();
-        const t = controls.target;
-        const sph = new THREE.Spherical().setFromVector3(
-          camera.position.clone().sub(t),
-        );
-        const th0 = sph.theta;
-        await addTween({
-          dur: 1600,
-          ease: easeInOut,
-          step: (k) => {
-            sph.theta = th0 + k * Math.PI * 2;
-            camera.position
-              .copy(t)
-              .add(new THREE.Vector3().setFromSpherical(sph));
-          },
-        });
-        const res = {
-          ms: asm.elapsed,
-          mistakes: asm.mistakes,
-          model: closestModel(state),
-          code: DEMO ? "SKB-○○○○○○○-○○" : makeCode(),
-          date: new Date().toISOString().slice(0, 10).replace(/-/g, "."),
-        };
+        bench.visible = false;
+        if (blueprint) blueprint.visible = false;
+        SFX.done(); confetti(); flash();
+        const t = controls.target, sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(t)), th0 = sph.theta;
+        await addTween({ dur: 1600, ease: easeInOut, step: (k) => { sph.theta = th0 + k * Math.PI * 2; camera.position.copy(t).add(new THREE.Vector3().setFromSpherical(sph)); } });
+        const res = { ms: asm.elapsed, mistakes: asm.mistakes, grade: grade(asm.elapsed, asm.mistakes), code: DEMO ? "SKB-○○○○○○○-○○" : makeCode(), date: new Date().toISOString().slice(0, 10).replace(/-/g, ".") };
         lastCard = await makeCard(res);
         $("cardImg").src = lastCard.toDataURL("image/png");
-        $("resultSub").textContent =
-          `${state.size}인치 ${colorOf(state.color).name} · 조립 ${fmtTime(res.ms)} · 실수 ${res.mistakes}회`;
+        $("resultSub").textContent = `스탁사인 ${state.model} ${MODELS[state.model].en} · ${state.color} · ${state.size}인치 · 조립 ${fmtTime(res.ms)} · 실수 ${res.mistakes}회 · ${res.grade}`;
         show("result");
+        fitCamera(false, 0.75, 1.1);
+        requestAnimationFrame(() => fitCamera(false, 0.75, 1.1)); // 결과창 레이아웃이 끝난 뒤 한 번 더
         controls.autoRotate = true;
       }
-      function cardBlob() {
-        return new Promise((r) => lastCard.toBlob(r, "image/png"));
-      }
-      $("saveBtn").onclick = async () => {
-        if (!lastCard) return;
-        const a = document.createElement("a");
-        a.download = `starksein_carrier_${Date.now()}.png`;
-        a.href = lastCard.toDataURL("image/png");
-        a.click();
-        SFX.tap();
-      };
+      function cardBlob() { return new Promise((r) => lastCard.toBlob(r, "image/png")); }
+      $("saveBtn").onclick = () => { if (!lastCard) return; const a = document.createElement("a"); a.download = `starksein_carrier_${Date.now()}.png`; a.href = lastCard.toDataURL("image/png"); a.click(); SFX.tap(); };
       $("shareBtn").onclick = async () => {
         if (!lastCard) return;
         try {
-          const b = await cardBlob();
-          const f = new File([b], "starksein_carrier.png", {
-            type: "image/png",
-          });
-          if (navigator.canShare && navigator.canShare({ files: [f] })) {
-            await navigator.share({
-              files: [f],
-              title: "나만의 스탁사인 캐리어",
-              text: "캐리어 공방에서 만든 내 캐리어 · @starksein_travels",
-            });
-            return;
-          }
+          const b = await cardBlob(), f = new File([b], "starksein_carrier.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "나만의 스탁사인 캐리어", text: `캐리어 공방에서 조립한 내 ${state.model} · @starksein_travels` }); return; }
         } catch (e) {}
         $("saveBtn").click();
         toast("저장한 카드를 스토리에 올려 주세요", "ok");
       };
-      $("againBtn").onclick = () => {
-        show("design");
-        rebuild(true);
-        renderTabs();
-        renderOpts();
-        SFX.tap();
-      };
+      $("openBtn").onclick = () => { controls.autoRotate = false; toggleOpen(); };
+      $("againBtn").onclick = () => { show("pick"); controls.autoRotate = false; rebuild(true, true); renderPick(); SFX.tap(); };
 
       /* ───────────── 시작 ───────────── */
-      $("startBtn").onclick = () => {
-        ac();
-        SFX.pick();
-        show("design");
-        controls.autoRotate = false;
-        renderTabs();
-        renderOpts();
-        fitCamera(false);
-      };
-      $("randomBtn").onclick = () => {
-        SFX.tap();
-        randomize();
-      };
-      $("toAssembleBtn").onclick = () => {
-        SFX.tap();
-        startAssembly();
-      };
-      $("sndBtn").onclick = () => {
-        soundOn = !soundOn;
-        $("sndBtn").textContent = soundOn ? "🔊" : "🔇";
-        if (soundOn) {
-          ac();
-          SFX.tap();
-        }
-      };
-
+      $("startBtn").onclick = () => { ac(); SFX.pick(); show("pick"); controls.autoRotate = false; renderPick(); fitCamera(false); };
+      $("randomBtn").onclick = () => { SFX.tap(); randomize(); };
+      $("toAssembleBtn").onclick = () => { SFX.tap(); startAssembly(); };
+      $("sndBtn").onclick = () => { soundOn = !soundOn; $("sndBtn").textContent = soundOn ? "🔊" : "🔇"; if (soundOn) { ac(); SFX.tap(); } };
       function resize() {
-        const w = innerWidth,
-          h = innerHeight;
+        const w = innerWidth, h = innerHeight;
         renderer.setSize(w, h, false);
-        camera.aspect = w / h;
+        if (DESK() && !$("intro").classList.contains("on")) { const fw = w - PANEL; camera.aspect = fw / h; camera.setViewOffset(fw, h, 0, 0, w, h); }
+        else { camera.clearViewOffset(); camera.aspect = w / h; }
         camera.updateProjectionMatrix();
       }
       addEventListener("resize", resize);
 
-      buildSuitcase(state);
+      buildCarrier(state);
       resize();
       fitCamera(true);
-      if (new URLSearchParams(location.search).get("debug") === "1") {
-      window.__carrier = { parts: () => parts, camera, dims: () => dims, state: () => state, canvas };
-      window.__carrier.testFinish = () => { parts.forEach((p) => { p.done = true; p.obj.visible = true; p.obj.position.copy(p.home); p.obj.scale.setScalar(1); }); renderChips(); finish(); };
+      if (Q.get("debug") === "1") {
+        window.__carrier = { parts: () => parts, camera, dims: () => dims, state: () => state, stage: () => asm.stage, canvas, setModel: (m, c, s) => { state.model = m; if (c) state.color = c; if (s) state.size = s; fixSize(); rebuild(true, true); renderPick(); }, finishStage: () => { stageParts(asm.stage).forEach((p) => { p.done = true; p.obj.visible = true; p.obj.position.copy(p.home); p.obj.scale.setScalar(1); }); renderChips(); afterSnap(); }, testFinish: () => { parts.forEach((p) => { p.done = true; p.obj.visible = true; p.obj.position.copy(p.home); p.obj.scale.setScalar(1); }); asm.stage = STAGES.length - 1; renderChips(); finish(); }, toggleOpen };
       }
-      if (DEMO) {
-        randomize();
-        setTimeout(() => $("startBtn").click(), 900);
-        setTimeout(() => $("toAssembleBtn").click(), 2600);
+      if (DEMO) { randomize(); setTimeout(() => $("startBtn").click(), 900); setTimeout(() => $("toAssembleBtn").click(), 2800); }
+      const _n = new THREE.Vector3(), _p = new THREE.Vector3();
+      function updateClips() {
+        for (const s of shellPlanes) { s.obj.updateWorldMatrix(true, false); _n.copy(s.n).transformDirection(s.obj.matrixWorld); _p.copy(s.p).applyMatrix4(s.obj.matrixWorld); s.plane.setFromNormalAndCoplanarPoint(_n, _p); }
       }
-      let last = performance.now();
       function loop(now) {
         requestAnimationFrame(loop);
-        runTweens(now);
-        runBursts(now);
+        runTweens(now); runBursts(now);
         if (asm.on) $("timer").textContent = fmtTime(now - asm.t0);
         if (hint.visible) {
           const k = 1 + Math.sin(now / 160) * 0.12;
           hint.scale.setScalar((asm.picked ? asm.picked.r / 6 : 1) * k);
-          hint.lookAt(camera.position);
-          hintDot.lookAt(camera.position);
+          hint.lookAt(camera.position); hintDot.lookAt(camera.position);
           hint.material.opacity = 0.6 + Math.sin(now / 160) * 0.3;
+          ghostMat.opacity = 0.16 + Math.sin(now / 200) * 0.08;
         }
+        if (bench.visible) bench.rotation.z = now / 9000;
+        updateClips();
         controls.update();
         renderer.render(scene, camera);
-        last = now;
       }
       requestAnimationFrame(loop);
-      setTimeout(() => {
-        const l = $("loading");
-        l.style.opacity = 0;
-        setTimeout(() => (l.style.display = "none"), 500);
-      }, 350);
+      setTimeout(() => { const l = $("loading"); l.style.opacity = 0; setTimeout(() => (l.style.display = "none"), 500); }, 350);
     </script>
   </body>
 </html>
