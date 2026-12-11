@@ -1312,7 +1312,7 @@
         $("sizes").querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (state.size === Number(b.dataset.s)) return; state.size = Number(b.dataset.s); SFX.pick(); rebuild(true, true); renderPick(); }));
         const d = M.dims[state.size];
         $("pickInfo").textContent = `${M.use} · 실제 크기 약 ${d[0]}×${d[1]}×${d[2]}cm · 조립 부품: ${M.parts} (공식몰 2026-12 기준, 색은 화면용 근사치)`;
-        ["models", "colors", "sizes"].forEach((id) => { const on = $(id).querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); });
+        ["models", "colors", "sizes"].forEach((id) => { const on = $(id).querySelector(".on"); if (on) { const ro = o.getBoundingClientRect(), rb = on.getBoundingClientRect(); o.scrollLeft += rb.left + rb.width / 2 - (ro.left + ro.width / 2); } }); // 가로만 가운데로 (세로 스크롤은 건드리지 않기)
       }
       function rebuild(animate, refit) {
         resetOpen();
@@ -1392,7 +1392,7 @@
         if (nm) nm.oninput = () => { c.name = nm.value.slice(0, 12); $("dsName").textContent = c.name || "나만의 캐리어"; };
         const d = customDims(c);
         $("dsInfo").textContent = `가상 크기 약 ${d[0]}×${d[1]}×${d[2]}cm · 조립 부품 ${parts.length}개 · 상상으로 설계하는 디자인이라 실제 판매 제품과는 달라요`;
-        $("dsRows").querySelectorAll(".opts").forEach((o) => { const on = o.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); });
+        $("dsRows").querySelectorAll(".opts").forEach((o) => { const on = o.querySelector(".on"); if (on) { const ro = o.getBoundingClientRect(), rb = on.getBoundingClientRect(); o.scrollLeft += rb.left + rb.width / 2 - (ro.left + ro.width / 2); } }); // 가로만 가운데로 (세로 스크롤은 건드리지 않기)
       }
       function randomizeCustom() {
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)], c = C(), names = Object.keys(PALETTE);
