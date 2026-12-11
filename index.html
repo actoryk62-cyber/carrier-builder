@@ -143,6 +143,10 @@
       .modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
       .modes .btn { min-width: 160px; }
       .modes .btn small { display: block; font-weight: 500; font-size: 11.5px; opacity: 0.78; margin-top: 3px; }
+      .opts[data-k="badgePos"], .opts[data-k="badgePosSide"] { display: grid; grid-template-columns: repeat(3, 64px); overflow: visible; }
+      .opts[data-k="badgePosSide"] { grid-template-columns: repeat(2, 64px); }
+      .opts[data-k="badgePos"] .opt, .opts[data-k="badgePosSide"] .opt { min-width: 0; text-align: center; padding: 8px 0; }
+      .opts[data-k="badgePos"] .opt .nm, .opts[data-k="badgePosSide"] .opt .nm { font-size: 15px; }
       #explodeBtn.on { border-color: var(--gold); color: var(--gold); }
       @media (max-width: 699px) {
         .modes { flex-wrap: nowrap; }
@@ -155,6 +159,10 @@
       #loading { position: absolute; inset: 0; display: grid; place-items: center; z-index: 8; background: var(--bg); transition: opacity 0.5s; }
       #loading .sp { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.1); border-top-color: var(--gold); animation: spin 1s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
+      @media (max-width: 959px) { /* 폰·태블릿: 설계 시트가 화면을 다 덮지 않게 — 위쪽 캐리어가 보여야 배지를 끌 수 있어요 */
+        #design .sheet { max-height: 56vh; display: flex; flex-direction: column; }
+        #dsRows { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; }
+      }
       @media (min-width: 700px) {
         .sheet, .tray { left: 50%; transform: translateX(-50%); width: 600px; border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0; }
         .mcard { width: 134px; }
@@ -340,10 +348,24 @@
         side: [["bar", "메탈 바"], ["cover", "커버형"], ["none", "없음"]],
         lock: [["tsa2", "TSA 래치 2개"], ["triple", "3중 잠금"], ["dial", "지퍼 TSA 다이얼"]],
         badge: [["logo", "로고 배지"], ["initial", "이니셜 배지"], ["none", "없음"]],
+        badgeFace: [["front", "앞면"], ["back", "뒷면"], ["left", "왼쪽 옆면"], ["right", "오른쪽 옆면"]],
+        badgeSize: [["s", "작게"], ["m", "보통"], ["l", "크게"]],
         stripe: [["none", "없음"], ["h1", "가로 띠"], ["v2", "레이싱 라인"], ["diag", "사선"]],
       };
       const optName = (key, v) => ((OPT[key] || []).find((o) => String(o[0]) === String(v)) || [v, String(v)])[1];
-      const DEFAULT_CUSTOM = { shape: "upright", size: 24, pattern: "round", color: "로열 블루", color2: null, finish: "gloss", closure: "frame", frameColor: "gold", corner: "tri", wheel: "double", hub: "gold", stages: 3, grip: "T", gripColor: "body", topHandle: "auto", side: "bar", lock: "tsa2", badge: "logo", initials: "", stripe: "none", accent: "샴페인 골드", name: "" };
+      const DEFAULT_CUSTOM = { shape: "upright", size: 24, pattern: "round", color: "로열 블루", color2: null, finish: "gloss", closure: "frame", frameColor: "gold", corner: "tri", wheel: "double", hub: "gold", stages: 3, grip: "T", gripColor: "body", topHandle: "auto", side: "bar", lock: "tsa2", badge: "logo", badgeFace: "front", badgeU: -0.4, badgeV: 0.72, badgeSize: "m", initials: "", stripe: "none", accent: "샴페인 골드", name: "" };
+      // 배지 자리 프리셋 (u: 왼쪽 -1 ~ 오른쪽 +1, v: 아래 -1 ~ 위 +1) — 캐리어 위에서 직접 끌어 옮기면 이 사이 값도 돼요
+      const BADGE_POS = { tl: [-0.6, 0.65], t: [0, 0.65], tr: [0.6, 0.65], l: [-0.6, 0], c: [0, 0], r: [0.6, 0], bl: [-0.6, -0.65], b: [0, -0.65], br: [0.6, -0.65] };
+      const BADGE_POS_OPTS = [["tl", "↖"], ["t", "↑"], ["tr", "↗"], ["l", "←"], ["c", "가운데"], ["r", "→"], ["bl", "↙"], ["b", "↓"], ["br", "↘"]];
+      const BADGE_POS_SIDE = { tl: [-0.6, 0.65], tr: [0.6, 0.65], l: [-0.6, 0], r: [0.6, 0], bl: [-0.6, -0.65], br: [0.6, -0.65] }; // 옆면: 가운데 세로줄은 프레임 띠·옆손잡이 자리라 비워요
+      const BADGE_POS_OPTS_SIDE = [["tl", "↖"], ["tr", "↗"], ["l", "←"], ["r", "→"], ["bl", "↙"], ["br", "↘"]];
+      const BADGE_POS_TOP = Object.assign({}, BADGE_POS, { c: [0, -0.45] }); // 뚜껑 가운데는 손잡이 자리라 바로 앞으로
+      const isSideFace = (c) => c.shape !== "top" && (c.badgeFace === "left" || c.badgeFace === "right");
+      const badgePosTable = (c) => (c.shape === "top" ? BADGE_POS_TOP : isSideFace(c) ? BADGE_POS_SIDE : BADGE_POS);
+      const badgeDesc = (c) => (c.badge === "none" ? "" : ` · ${optName("badge", c.badge)}${c.badge === "initial" && c.initials ? " " + c.initials : ""}(${c.shape === "top" ? "뚜껑" : optName("badgeFace", c.badgeFace)}${c.badgeSize !== "m" ? "·" + optName("badgeSize", c.badgeSize) : ""})`);
+      const BADGE_SCALE = { s: 0.75, m: 1, l: 1.35 };
+      const BADGE_ROT = { front: [0, 0, 0], back: [0, Math.PI, 0], right: [0, Math.PI / 2, 0], left: [0, -Math.PI / 2, 0], top: [-Math.PI / 2, 0, 0] };
+      function badgePosKey(c) { const T = badgePosTable(c); for (const k in T) if (Math.abs(T[k][0] - c.badgeU) < 0.02 && Math.abs(T[k][1] - c.badgeV) < 0.02) return k; return ""; }
       // 커스텀 치수 [가로, 전체 높이, 폭] cm — 실제 모델의 치수 범위를 참고한 가상 값
       const CUSTOM_DIMS = { 18: [36, 48, 22], 20: [37, 55, 24], 22: [40, 60, 26], 24: [43, 66, 28], 26: [46, 71, 30], 28: [49, 75, 31], 30: [51, 79, 34], 32: [53, 82, 36] };
       const TOP_DIMS = { 18: [45, 38, 25], 20: [49, 41, 27.5], 22: [53, 44, 29], 24: [57, 47, 31] };
@@ -776,7 +798,7 @@
         const dark = c.frameColor === "black" || c.frameColor === "gun" || (c.frameColor === "body" && (col.fam === "black" || col.fam === "gray"));
         const side = c.lock === "triple" && c.side === "none" ? "bar" : c.side;
         const initials = (c.initials || "").toUpperCase().slice(0, 3) || "SS";
-        if (top) return { shape: "top", W, Ht, D, hex: col.hex, finish: c.finish, pattern: c.pattern === "smooth" ? "smooth" : "block", corner: c.corner, cornerMat: frameMat, bandMat: frameMat, latchMat: frameMat, wheel: c.wheel, hubHex, tireHex: c.wheel === "sport" ? acc.hex : null, stages: Number(c.stages), trolleyLabel: null, grip: c.grip, gripMat, badge: c.badge, initials };
+        if (top) return { shape: "top", W, Ht, D, hex: col.hex, finish: c.finish, pattern: c.pattern === "smooth" ? "smooth" : "block", corner: c.corner, cornerMat: frameMat, bandMat: frameMat, latchMat: frameMat, wheel: c.wheel, hubHex, tireHex: c.wheel === "sport" ? acc.hex : null, stages: Number(c.stages), trolleyLabel: null, grip: c.grip, gripMat, badge: c.badge, badgeFree: true, badgeFace: c.badgeFace, badgeU: c.badgeU, badgeV: c.badgeV, badgeSize: c.badgeSize, initials };
         return {
           shape: "upright", W, Ht, D, hex: col.hex, hex2: col2 ? col2.hex : null, finish: c.finish,
           closure: c.closure, R: c.pattern === "fine" ? 4.6 : c.pattern === "deep" ? 3.2 : c.size >= 30 ? 2.6 : 3.0,
@@ -788,7 +810,7 @@
           stages: Number(c.stages), grip: c.grip, gripMat, coverMat: MAT.cover(gripHex),
           topHandle: c.topHandle, side, midLock: c.lock === "triple",
           lock: c.closure === "zip" ? "dial" : "tsa2", plateY: 0.02, plateDark: dark,
-          badge: c.badge, initials, stripe: c.stripe, accentHex: acc.hex,
+          badge: c.badge, badgeFree: true, badgeFace: c.badgeFace, badgeU: c.badgeU, badgeV: c.badgeV, badgeSize: c.badgeSize, initials, stripe: c.stripe, accentHex: acc.hex,
         };
       }
 
@@ -808,18 +830,48 @@
         setTarget();
       }
       // 배지: 로고 배지 / 이니셜 배지 (앞면 왼쪽 위)
-      function addBadge(g, type, initials, x, y, z, up = false) {
+      function addBadge(g, type, initials, x, y, z, face = "front", scale = 1) { // face: front·back·left·right·top (true 는 top)
+        if (type !== "logo" && type !== "initial") return null;
+        if (face === true) face = "top";
+        const sub = new THREE.Group();
         if (type === "logo") {
-          g.add(box(4.2, up ? 0.6 : 4.2, up ? 4.2 : 0.7, 0.5, MAT.alu(), x, y, z, 2));
+          sub.add(box(4.2, 4.2, 0.7, 0.5, MAT.alu(), 0, 0, 0, 2));
           const lp = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, color: 0x333333, metalness: 0.5, roughness: 0.4 }));
-          if (up) { lp.rotation.x = -Math.PI / 2; lp.position.set(x, y + 0.32, z); } else lp.position.set(x, y, z + 0.38);
-          g.add(lp);
-        } else if (type === "initial") {
-          g.add(box(5.0, up ? 0.6 : 5.0, up ? 5.0 : 0.7, 0.5, MAT.black(), x, y, z, 2));
+          lp.position.z = 0.38; sub.add(lp);
+        } else {
+          sub.add(box(5.0, 5.0, 0.7, 0.5, MAT.black(), 0, 0, 0, 2));
           const ip = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 4.3), new THREE.MeshStandardMaterial({ map: initialsTex(initials), metalness: 0.3, roughness: 0.5 }));
-          if (up) { ip.rotation.x = -Math.PI / 2; ip.position.set(x, y + 0.32, z); } else ip.position.set(x, y, z + 0.38);
-          g.add(ip);
+          ip.position.z = 0.38; sub.add(ip);
         }
+        const r = BADGE_ROT[face] || BADGE_ROT.front;
+        sub.rotation.set(r[0], r[1], r[2]); sub.scale.setScalar(scale); sub.position.set(x, y, z); sub.name = "badgeSub";
+        g.add(sub);
+        return sub;
+      }
+      // 배지 자유 배치: 면 + 면 위의 비율 좌표(u, v: -1~1) → 캐리어 좌표·방향·어느 쉘에 붙는지
+      function badgeExtents(scale) { const { W, D, Hs } = dims, m = 2.6 * scale + 3.4; return { mx: Math.max(1, W / 2 - m), my: Math.max(1, Hs / 2 - m), mz: Math.max(1, D / 2 - m) }; }
+      function badgePose(c) {
+        const { W, D, yc, yt } = dims, scale = BADGE_SCALE[c.badgeSize] || 1, { mx, my, mz } = badgeExtents(scale), top = c.shape === "top";
+        const spec = PATTERNS[c.pattern] || PATTERNS.round, lift = (spec.h || 0) + 0.45; // 리브 위에 얹히게
+        const u = Math.max(-1, Math.min(1, Number(c.badgeU) || 0)), v = Math.max(-1, Math.min(1, Number(c.badgeV) || 0));
+        const face = top ? "top" : BADGE_ROT[c.badgeFace] ? c.badgeFace : "front";
+        let pos, attach = "back";
+        if (face === "top") { pos = new THREE.Vector3(u * mx, yt + 0.3, -v * mz); attach = "lid"; }
+        else if (face === "front") { pos = new THREE.Vector3(u * mx, yc + v * my, D / 2 + lift); attach = "front"; }
+        else if (face === "back") pos = new THREE.Vector3(-u * mx, yc + v * my, -D / 2 - lift);
+        else { const z = (face === "left" ? u : -u) * mz; pos = new THREE.Vector3(face === "left" ? -W / 2 - lift : W / 2 + lift, yc + v * my, z); if (z > D * 0.1) attach = "front"; }
+        return { pos, face, attach, scale };
+      }
+      function placeBadgeAt(worldPt) { // 캐리어에서 맞은 점이 어느 면에 가까운지 보고, 그 면 위의 비율 좌표로 저장해요
+        const c = C(), p = group.worldToLocal(worldPt.clone()), { W, D, Hs, yc } = dims, { mx, my, mz } = badgeExtents(BADGE_SCALE[c.badgeSize] || 1);
+        const cl = (x) => Math.max(-1, Math.min(1, x));
+        const rx = Math.abs(p.x) / (W / 2), ry = Math.abs(p.y - yc) / (Hs / 2), rz = Math.abs(p.z) / (D / 2);
+        if (c.shape === "top") { if (ry < Math.max(rx, rz) || p.y < yc) return false; c.badgeU = cl(p.x / mx); c.badgeV = cl(-p.z / mz); return true; }
+        if (ry > Math.max(rx, rz) * 1.05) return false; // 윗면·바닥은 안 돼요
+        if (rz >= rx) { c.badgeFace = p.z > 0 ? "front" : "back"; c.badgeU = cl(((p.z > 0 ? 1 : -1) * p.x) / mx); }
+        else { c.badgeFace = p.x < 0 ? "left" : "right"; c.badgeU = cl(((p.x < 0 ? 1 : -1) * p.z) / mz); }
+        c.badgeV = cl((p.y - yc) / my);
+        return true;
       }
 
       function buildUpright(cfg) {
@@ -917,7 +969,7 @@
           addIf(g, ribs(list, ribMatF));
           addIf(g, stripes(zf, +1, ribY));
           const yb = Hs / 2 - Hs * spec.top * 0.5;
-          addBadge(g, cfg.badge, cfg.initials, -W * 0.2, yb, zf + 0.2); // 작은 사각 배지 (앞면 왼쪽 위, 공식 사진 기준)
+          if (!cfg.badgeFree) addBadge(g, cfg.badge, cfg.initials, -W * 0.2, yb, zf + 0.2); // 작은 사각 배지 (앞면 왼쪽 위, 공식 사진 기준) — 설계 모드는 아래 badge 부품
           if (cfg.groove) {
             g.add(box(W * 0.28, 3.4, 1.0, 0.5, MAT.black(), 0, yb, zf + 0.1, 2)); // 손잡이 홈
             g.add(box(W * 0.24, 1.4, 0.9, 0.5, MAT.aluDark(), 0, yb + 0.2, zf + 0.5, 2));
@@ -1026,6 +1078,7 @@
           });
         }
         // 명판: 앞면 오른쪽 세로 (모델별 높이는 cfg.plateY, 블랙 프레임이면 검정 명판)
+        if (cfg.badgeFree && cfg.badge !== "none") { const bp = badgePose(cfg); addPart("badge", cfg.badge === "initial" ? "이니셜 배지" : "로고 배지", "lock", "badge", bp.pos, 4.5 * bp.scale, bp.attach, (g) => addBadge(g, cfg.badge, cfg.initials, 0, 0, 0, bp.face, bp.scale)); }
         addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * cfg.plateY, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), plateMat()); m.castShadow = true; g.add(m); });
         hinge = { pivot: new THREE.Vector3(-W / 2, yc, zS), axis: "y", angle: -1.55, key: "front" };
         dims.total = yt + ext * 0.55;
@@ -1117,7 +1170,7 @@
         // ── 잠금: 앞면 래치 2개 + 배지
         addPart("latch_l", "TSA 래치 (왼쪽)", "lock", "lock", new THREE.Vector3(-W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z", latchMat)));
         addPart("latch_r", "TSA 래치 (오른쪽)", "lock", "lock", new THREE.Vector3(W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z", latchMat)));
-        if (cfg.badge !== "none") addPart("badge", cfg.badge === "initial" ? "이니셜 배지" : "로고 배지", "lock", "badge", new THREE.Vector3(0, yt + 0.3, D * 0.3), 4.5, "lid", (g) => addBadge(g, cfg.badge, cfg.initials, 0, 0, 0, true));
+        if (cfg.badge !== "none") { const bp = cfg.badgeFree ? badgePose(cfg) : { pos: new THREE.Vector3(0, yt + 0.3, D * 0.3), scale: 1 }; addPart("badge", cfg.badge === "initial" ? "이니셜 배지" : "로고 배지", "lock", "badge", bp.pos, 4.5 * bp.scale, "lid", (g) => addBadge(g, cfg.badge, cfg.initials, 0, 0, 0, "top", bp.scale)); }
         hinge = { pivot: new THREE.Vector3(0, ySplit, zB), axis: "x", angle: -1.3, key: "lid" };
         dims.total = yt + ext * 0.45;
       }
@@ -1291,15 +1344,26 @@
         else if (c.closure === "zip") c.lock = "dial";
         else if (c.lock === "dial") c.lock = "tsa2";
         if (c.lock === "triple" && c.side === "none") c.side = "bar";
+        if (c.shape === "top") { if (c.badgeFace !== "top") { c.badgeFace = "top"; c.badgeU = 0; c.badgeV = -0.6; } }
+        else if (!BADGE_ROT[c.badgeFace] || c.badgeFace === "top") { c.badgeFace = "front"; c.badgeU = -0.4; c.badgeV = 0.72; }
+        if (!BADGE_SCALE[c.badgeSize]) c.badgeSize = "m";
+        c.badgeU = Math.max(-1, Math.min(1, Number(c.badgeU) || 0)); c.badgeV = Math.max(-1, Math.min(1, Number(c.badgeV) || 0));
+        if (isSideFace(c) && Math.abs(c.badgeU) < 0.5) c.badgeU = c.badgeU < 0 ? -0.5 : 0.5; // 옆면 가운데 세로줄은 프레임 띠·옆손잡이 자리
+        if (c.shape === "top" && Math.abs(c.badgeU) < 0.45 && Math.abs(c.badgeV) < 0.4) c.badgeV = -0.45; // 뚜껑 가운데는 손잡이 자리
+      }
+      function badgeRows(c, top) {
+        if (c.badge === "none") return "";
+        return (top ? "" : optRow("배지 면", "badgeFace", OPT.badgeFace, c.badgeFace)) + (isSideFace(c) ? optRow("배지 자리", "badgePosSide", BADGE_POS_OPTS_SIDE, badgePosKey(c)) : optRow("배지 자리", "badgePos", BADGE_POS_OPTS, badgePosKey(c))) + optRow("배지 크기", "badgeSize", OPT.badgeSize, c.badgeSize) + `<div class="hint" style="padding: 0 16px 10px">캐리어 위의 배지를 손가락으로 끌어 원하는 자리에 놓을 수도 있어요</div>`;
       }
       function customSummary(c) {
-        return `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)} · ${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)}`;
+        return `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)} · ${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)}${badgeDesc(c)}`;
       }
       function optRow(label, key, items, cur, swatch) {
         return (label ? `<div class="rowlbl">${label}</div>` : "") + `<div class="opts" data-k="${key}">${items.map(([v, nm, ds]) => `<button class="opt ${String(v) === String(cur) ? "on" : ""}" data-v="${v}">${swatch ? `<span class="sw" style="background:${swatch(v)}"></span>` : ""}<span class="nm">${nm}</span>${ds ? `<span class="ds">${ds}</span>` : ""}</button>`).join("")}</div>`;
       }
       function pickCustom(key, v) {
         const c = C(), val = v === "__none" ? null : ["size", "stages"].includes(key) ? Number(v) : v;
+        if (key === "badgePos" || key === "badgePosSide") { const p = badgePosTable(c)[val]; if (!p) return; c.badgeU = p[0]; c.badgeV = p[1]; fixCustom(); SFX.pick(); rebuild(false); renderDesign(); return; }
         if (c[key] === val) return;
         c[key] = val;
         if (key === "color") c.finish = colorOf(val).metal ? "metal" : c.finish === "metal" ? "gloss" : c.finish; // 메탈 색은 메탈릭 마감이 기본
@@ -1311,7 +1375,7 @@
         $("dsName").textContent = c.name || "나만의 캐리어";
         $("dsTag").textContent = customSummary(c);
         $("dsTabs").innerHTML = DTABS.map(([k, nm], i) => `<button class="tab ${k === dtab ? "on" : ""}" data-t="${k}"><b>${i + 1}</b>${nm}</button>`).join("");
-        $("dsTabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => { dtab = b.dataset.t; SFX.tap(); renderDesign(); }));
+        $("dsTabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => { dtab = b.dataset.t; SFX.tap(); renderDesign(); $("dsRows").scrollTop = 0; }));
         const sw = (name) => hexCss(colorOf(name).hex), names = Object.keys(PALETTE), real = names.filter((k) => PALETTE[k].real), fancy = names.filter((k) => !PALETTE[k].real);
         const colorRows = (key, cur) => optRow("실제 출시 색", key, real.map((k) => [k, k]), cur, sw) + optRow("상상 색 (실제 제품에는 없는 색)", key, fancy.map((k) => [k, k]), cur, sw);
         let h = "";
@@ -1319,7 +1383,7 @@
         else if (dtab === "frame") h = (top ? "" : optRow("잠금 방식", "closure", OPT.closure, c.closure)) + optRow(top ? "알루미늄 띠·코너 색" : "프레임·코너 색", "frameColor", OPT.frameColor, c.frameColor) + optRow("코너 가드", "corner", OPT.corner, c.corner);
         else if (dtab === "wheel") h = optRow("바퀴", "wheel", OPT.wheel, c.wheel) + optRow("허브캡 색", "hub", OPT.hub, c.hub) + (c.wheel === "sport" ? optRow("타이어 색 (포인트 색)", "accent", names.map((k) => [k, k]), c.accent, sw) : "");
         else if (dtab === "handle") h = optRow("트롤리", "stages", OPT.stages, c.stages) + optRow("그립 모양", "grip", OPT.grip, c.grip) + optRow("그립 색", "gripColor", OPT.gripColor, c.gripColor) + (top ? "" : optRow("윗손잡이", "topHandle", OPT.topHandle, c.topHandle) + optRow("옆손잡이", "side", OPT.side, c.side));
-        else h = optRow("잠금", "lock", OPT.lock.filter((o) => (top ? o[0] === "tsa2" : c.closure === "zip" ? o[0] === "dial" : o[0] !== "dial")), c.lock) + optRow("배지", "badge", OPT.badge, c.badge) + (c.badge === "initial" ? `<div class="rowlbl">이니셜 (영문·숫자 최대 3자)</div><div class="txtrow"><input class="txt" id="dsInitials" maxlength="3" placeholder="예: SS" value="${c.initials}" /></div>` : "") + (top ? "" : optRow("포인트 라인", "stripe", OPT.stripe, c.stripe) + (c.stripe !== "none" ? optRow("포인트 색", "accent", names.map((k) => [k, k]), c.accent, sw) : "")) + `<div class="rowlbl">캐리어 이름 (완성 카드에 적혀요 · 최대 12자)</div><div class="txtrow"><input class="txt" id="dsNameIn" maxlength="12" placeholder="예: 블루 라군" value="${c.name}" /></div>`;
+        else h = optRow("잠금", "lock", OPT.lock.filter((o) => (top ? o[0] === "tsa2" : c.closure === "zip" ? o[0] === "dial" : o[0] !== "dial")), c.lock) + optRow("배지", "badge", OPT.badge, c.badge) + (c.badge === "initial" ? `<div class="rowlbl">이니셜 (영문·숫자 최대 3자)</div><div class="txtrow"><input class="txt" id="dsInitials" maxlength="3" placeholder="예: SS" value="${c.initials}" /></div>` : "") + badgeRows(c, top) + (top ? "" : optRow("포인트 라인", "stripe", OPT.stripe, c.stripe) + (c.stripe !== "none" ? optRow("포인트 색", "accent", names.map((k) => [k, k]), c.accent, sw) : "")) + `<div class="rowlbl">캐리어 이름 (완성 카드에 적혀요 · 최대 12자)</div><div class="txtrow"><input class="txt" id="dsNameIn" maxlength="12" placeholder="예: 블루 라군" value="${c.name}" /></div>`;
         $("dsRows").innerHTML = h;
         $("dsRows").querySelectorAll(".opts").forEach((o) => o.querySelectorAll(".opt").forEach((b) => (b.onclick = () => pickCustom(o.dataset.k, b.dataset.v))));
         const ini = $("dsInitials");
@@ -1338,6 +1402,7 @@
         c.closure = pick(["frame", "zip"]); c.frameColor = pick(OPT.frameColor)[0]; c.corner = pick(OPT.corner)[0];
         c.wheel = pick(OPT.wheel)[0]; c.hub = pick(OPT.hub)[0]; c.stages = pick([2, 3, 4]); c.grip = pick(OPT.grip)[0]; c.gripColor = pick(OPT.gripColor)[0];
         c.topHandle = pick(OPT.topHandle)[0]; c.side = pick(OPT.side)[0]; c.lock = pick(["tsa2", "triple"]); c.badge = pick(OPT.badge)[0]; c.stripe = pick(OPT.stripe)[0]; c.accent = pick(names);
+        c.badgeFace = c.shape === "top" ? "top" : pick(["front", "front", "front", "back", "left", "right"]); const tb = badgePosTable(c), bk = pick(Object.keys(tb)); c.badgeU = tb[bk][0]; c.badgeV = tb[bk][1]; c.badgeSize = pick(["s", "m", "m", "l"]);
         fixCustom(); rebuild(true, true); renderDesign();
       }
 
@@ -1595,7 +1660,7 @@
           g.fillStyle = "#f1cf8f"; fitText(g, c.name ? `"${c.name}"` : "나만의 캐리어", 540, y, 940, "400 {px}px 'Black Han Sans', sans-serif", 54);
           g.fillStyle = "#d9a85c"; g.font = "italic 600 30px 'Cormorant Garamond', serif"; g.fillText("CUSTOM BUILD · 상상 디자인", 540, y + 40);
           y += 96;
-          g.fillStyle = "#eef0f1"; fitText(g, `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)}`, 540, y, 940, "700 {px}px 'IBM Plex Sans KR', sans-serif", 30);
+          g.fillStyle = "#eef0f1"; fitText(g, `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)}${badgeDesc(c)}`, 540, y, 940, "700 {px}px 'IBM Plex Sans KR', sans-serif", 30);
           y += 42;
           g.fillStyle = "#9aa0a6"; fitText(g, `${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)} · ${optName("lock", c.lock)} · 실제 판매 제품이 아닌 상상 디자인`, 540, y, 940, "500 {px}px 'IBM Plex Sans KR', sans-serif", 24);
           y += 50;
@@ -1672,6 +1737,43 @@
       }
       addEventListener("resize", resize);
       canvas.addEventListener("pointerdown", () => { controls.autoRotate = false; }, { passive: true });
+      // ── 설계 화면: 캐리어 위의 배지를 끌어서 옮기기 (다른 면으로 가면 방향도 따라 돌아요)
+      const _hitList = [];
+      function isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) return true; return false; }
+      function visibleChain(o) { for (let p = o; p && p !== group; p = p.parent) if (!p.visible) return false; return true; }
+      function carrierHit(e, exclude) {
+        const r = canvas.getBoundingClientRect();
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        _hitList.length = 0;
+        group.traverse((o) => { if (o.isMesh && (!exclude || !isUnder(o, exclude)) && visibleChain(o)) _hitList.push(o); });
+        const hits = ray.intersectObjects(_hitList, false);
+        return hits.length ? hits[0] : null;
+      }
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!$("design").classList.contains("on") || asm.on || state.mode !== "custom") return;
+        const bp = parts.find((p) => p.id === "badge");
+        if (!bp) return;
+        const hit = carrierHit(e, null);
+        if (!((hit && isUnder(hit.object, bp.obj)) || screenDist(bp.obj.position, { x: e.clientX, y: e.clientY }) <= 26)) return;
+        e.stopImmediatePropagation(); // 캐리어가 같이 돌지 않게
+        controls.enabled = false; controls.autoRotate = false;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        bp.obj.scale.setScalar(1.15); SFX.pick(); toast("원하는 자리에 놓으세요", "");
+        const move = (ev) => {
+          const h = carrierHit(ev, bp.obj);
+          if (!h || !placeBadgeAt(h.point)) return;
+          fixCustom();
+          const pose = badgePose(C()), sub = bp.obj.getObjectByName("badgeSub");
+          bp.obj.position.copy(pose.pos);
+          if (sub) { const r = BADGE_ROT[pose.face]; sub.rotation.set(r[0], r[1], r[2]); }
+        };
+        const up = () => {
+          canvas.removeEventListener("pointermove", move); canvas.removeEventListener("pointerup", up); canvas.removeEventListener("pointercancel", up);
+          controls.enabled = true; rebuild(false); renderDesign(); SFX.tap();
+        };
+        canvas.addEventListener("pointermove", move); canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+      }, { capture: true });
 
       buildCarrier(state);
       resize();
