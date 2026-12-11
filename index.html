@@ -34,6 +34,7 @@
       header img.mark { height: 26px; }
       header .step { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 15px; color: var(--gold); letter-spacing: 0.04em; }
       header button { pointer-events: auto; }
+      .icon-btn.off { opacity: 0.4; }
       .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--fg); font-size: 16px; display: grid; place-items: center; backdrop-filter: blur(10px); cursor: pointer; }
 
       .screen { position: absolute; inset: 0; z-index: 4; display: none; pointer-events: none; }
@@ -72,6 +73,8 @@
       .rowlbl { padding: 2px 16px 4px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
       .opts { display: flex; gap: 8px; overflow-x: auto; padding: 2px 14px 8px; scrollbar-width: none; }
       .opts::-webkit-scrollbar { display: none; }
+      .opts.multi { flex-wrap: wrap; }
+      .opts.multi .opt.on .nm::before { content: "✓ "; color: var(--gold); }
       .opt { flex: 0 0 auto; min-width: 78px; padding: 8px 11px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--fg); text-align: left; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 8px; transition: transform 0.12s, border-color 0.12s, background 0.12s; }
       .opt:active { transform: scale(0.97); }
       .opt.on { border-color: var(--gold); background: rgba(217, 168, 92, 0.14); box-shadow: 0 0 0 1px var(--gold) inset; }
@@ -189,10 +192,12 @@
     <div id="app">
       <canvas id="gl"></canvas>
       <div id="flash"></div>
+      <audio id="bgm" loop preload="auto" src="audio/starksein_ganda.mp3"></audio>
       <header>
         <div class="brand"><img class="mark" src="img/logo_mark.png" alt="" /><img src="img/logo_word.png" alt="STARK SEIN" /></div>
         <div style="display: flex; gap: 8px; align-items: center">
           <span class="step" id="stepLabel">Build Your Own</span>
+          <button class="icon-btn" id="bgmBtn" title="배경음악 켜기/끄기 · 스탁사인 간다" aria-label="배경음악">🎵</button>
           <button class="icon-btn" id="sndBtn" title="소리 켜기/끄기" aria-label="소리">🔊</button>
         </div>
       </header>
@@ -202,8 +207,8 @@
           <div class="eyebrow">STARK SEIN · BUILD YOUR OWN</div>
           <h1>캐리어 <em>공방</em></h1>
           <p class="lead">타프·벌컨·톨디·파비스를 그대로 조립하거나, 모양·무늬·색·부품을 하나하나 골라 세상에 없던 나만의 캐리어를 설계해 보세요. 완성 카드를 스토리에 올리면 이벤트 응모 완료!</p>
-          <div class="steps"><span><b>1</b>모델 고르기 또는 직접 설계</span><span><b>2</b>5공정 조립</span><span><b>3</b>완성 카드</span></div>
-          <div class="modes"><button class="btn" id="designBtn">나만의 캐리어 설계<small>모양 · 무늬 · 28가지 색 · 부품 조합</small></button><button class="btn ghost" id="startBtn">실제 모델 조립<small>타프 · 벌컨 · 톨디 · 파비스</small></button></div>
+          <div class="steps"><span><b>1</b>모델 고르기 또는 직접 설계</span><span><b>2</b>5~6공정 조립</span><span><b>3</b>완성 카드</span></div>
+          <div class="modes"><button class="btn" id="designBtn">나만의 캐리어 설계<small>모양·금형 · 무늬 · 28가지 색 · 부품 · 편의 기능</small></button><button class="btn ghost" id="startBtn">실제 모델 조립<small>타프 · 벌컨 · 톨디 · 파비스</small></button></div>
         </div>
       </section>
 
@@ -333,7 +338,7 @@
       const SIZE_DESC = { 18: "기내용 · 1~2박", 20: "기내용 · 2~3박", 22: "기내용+ · 3~4박", 24: "위탁 · 3~5박", 26: "위탁 · 5~7박", 28: "위탁 · 일주일+", 30: "대용량 · 장기", 32: "대용량 · 가족" };
       // 나만의 캐리어 설계 옵션 (공정별 부품 선택지)
       const OPT = {
-        shape: [["upright", "세로형", "세워서 끄는 기본형"], ["wide", "와이드형", "폭이 넓은 트렁크형"], ["top", "탑오픈형", "위로 여는 가로형"]],
+        shape: [["upright", "세로형", "세워서 끄는 기본형"], ["slim", "슬림형", "날씬하고 키가 커요"], ["wide", "와이드형", "폭이 넓은 트렁크형"], ["cube", "큐브형", "낮고 두툼한 상자형"], ["capsule", "캡슐형", "모서리가 둥근 알약형"], ["top", "탑오픈형", "위로 여는 가로형"]],
         pattern: [["round", "둥근 리브"], ["fine", "가는 플루트"], ["deep", "깊은 플루트"], ["block", "블록 리브"], ["check", "체크 격자"], ["diamond", "다이아 퀼팅"], ["wave", "가로 물결"], ["smooth", "민무늬"]],
         finish: [["gloss", "유광"], ["matte", "무광"], ["metal", "메탈릭"], ["pearl", "펄"]],
         closure: [["frame", "알루미늄 프레임"], ["zip", "지퍼"]],
@@ -351,9 +356,34 @@
         badgeFace: [["front", "앞면"], ["back", "뒷면"], ["left", "왼쪽 옆면"], ["right", "오른쪽 옆면"]],
         badgeSize: [["s", "작게"], ["m", "보통"], ["l", "크게"]],
         stripe: [["none", "없음"], ["h1", "가로 띠"], ["v2", "레이싱 라인"], ["diag", "사선"]],
+        // 금형(몸통을 찍어내는 틀) 손질 — 기본 모양의 치수에 곱하는 비율
+        moldW: [["slim", "날씬하게"], ["std", "보통"], ["wide", "넓게"]],
+        moldH: [["low", "낮게"], ["std", "보통"], ["tall", "높게"]],
+        moldD: [["thin", "얇게"], ["std", "보통"], ["thick", "두툼하게"]],
+        moldR: [["sharp", "각지게"], ["std", "보통"], ["round", "둥글게"], ["capsule", "아주 둥글게"]],
+        bulge: [["none", "평평하게"], ["soft", "살짝 볼록"], ["deep", "볼록하게"]],
+        split: [["even", "반반", "앞 50 : 뒤 50"], ["std", "기본", "앞 40 : 뒤 60"], ["deep", "얕은 앞쉘", "앞 30 : 뒤 70"]],
+        lidH: [["low", "낮은 뚜껑"], ["std", "보통"], ["tall", "깊은 뚜껑"]],
+        // 편의 기능 (실제로 만들 수 있는 것만 · 여러 개 선택)
+        feature: [["usb", "USB 충전 포트", "분리형 보조배터리"], ["cup", "컵 홀더", "접이식"], ["front", "프론트 포켓", "노트북 수납"], ["brake", "바퀴 브레이크", "스토퍼 스위치"], ["scale", "무게 측정 핸들", "저울 내장"], ["tracker", "위치 추적기 홈", "에어태그 자리"], ["tag", "네임 택", "가죽"], ["feet", "옆면 받침발", "눕혀도 안 긁혀요"]],
       };
+      const FEAT_TOP = ["usb", "brake", "scale", "tracker", "tag"]; // 탑오픈형에 달 수 있는 기능
+      const FEAT_LABEL = Object.fromEntries(OPT.feature.map((o) => [o[0], o[1]]));
+      const MOLD_K = { moldW: { slim: 0.9, std: 1, wide: 1.12 }, moldH: { low: 0.9, std: 1, tall: 1.08 }, moldD: { thin: 0.88, std: 1, thick: 1.15 }, moldR: { sharp: 0.45, std: 1, round: 1.9, capsule: 3.2 }, bulge: { none: 0, soft: 1.3, deep: 2.6 }, split: { even: 0, std: 0.1, deep: 0.2 }, lidH: { low: 0.22, std: 0.3, tall: 0.4 } };
+      const MOLD_DEF = { moldW: "std", moldH: "std", moldD: "std", moldR: "std", bulge: "none", split: "std", lidH: "std" };
+      const moldOf = (moldR, bulge) => Object.assign({}, MOLD_DEF, { moldR, bulge });
+      const SHAPE_PRESET = { // 기본 모양: [가로, 높이, 폭] 배율 + 금형 기본값
+        upright: { w: 1, h: 1, d: 1, mold: moldOf("std", "none") },
+        slim: { w: 0.88, h: 1.05, d: 0.9, mold: moldOf("std", "none") },
+        wide: { w: 1.22, h: 0.92, d: 1.12, mold: moldOf("std", "none") },
+        cube: { w: 1.1, h: 0.78, d: 1.3, mold: moldOf("round", "none") },
+        capsule: { w: 1, h: 1, d: 1.05, mold: moldOf("capsule", "soft") },
+        top: { w: 1, h: 1, d: 1, mold: moldOf("std", "none") },
+      };
+      const moldDesc = (c) => { const p = SHAPE_PRESET[c.shape]; return p && Object.keys(p.mold).some((k) => c[k] !== p.mold[k]) ? "(금형 손질)" : ""; };
+      const featDesc = (c) => (c.features && c.features.length ? " · " + c.features.map((f) => FEAT_LABEL[f]).join("·") : "");
       const optName = (key, v) => ((OPT[key] || []).find((o) => String(o[0]) === String(v)) || [v, String(v)])[1];
-      const DEFAULT_CUSTOM = { shape: "upright", size: 24, pattern: "round", color: "로열 블루", color2: null, finish: "gloss", closure: "frame", frameColor: "gold", corner: "tri", wheel: "double", hub: "gold", stages: 3, grip: "T", gripColor: "body", topHandle: "auto", side: "bar", lock: "tsa2", badge: "logo", badgeFace: "front", badgeU: -0.4, badgeV: 0.72, badgeSize: "m", initials: "", stripe: "none", accent: "샴페인 골드", name: "" };
+      const DEFAULT_CUSTOM = { shape: "upright", size: 24, pattern: "round", color: "로열 블루", color2: null, finish: "gloss", closure: "frame", frameColor: "gold", corner: "tri", wheel: "double", hub: "gold", stages: 3, grip: "T", gripColor: "body", topHandle: "auto", side: "bar", lock: "tsa2", badge: "logo", badgeFace: "front", badgeU: -0.4, badgeV: 0.72, badgeSize: "m", initials: "", stripe: "none", accent: "샴페인 골드", name: "", features: [], moldW: "std", moldH: "std", moldD: "std", moldR: "std", bulge: "none", split: "std", lidH: "std" };
       // 배지 자리 프리셋 (u: 왼쪽 -1 ~ 오른쪽 +1, v: 아래 -1 ~ 위 +1) — 캐리어 위에서 직접 끌어 옮기면 이 사이 값도 돼요
       const BADGE_POS = { tl: [-0.6, 0.65], t: [0, 0.65], tr: [0.6, 0.65], l: [-0.6, 0], c: [0, 0], r: [0.6, 0], bl: [-0.6, -0.65], b: [0, -0.65], br: [0.6, -0.65] };
       const BADGE_POS_OPTS = [["tl", "↖"], ["t", "↑"], ["tr", "↗"], ["l", "←"], ["c", "가운데"], ["r", "→"], ["bl", "↙"], ["b", "↓"], ["br", "↘"]];
@@ -369,10 +399,10 @@
       // 커스텀 치수 [가로, 전체 높이, 폭] cm — 실제 모델의 치수 범위를 참고한 가상 값
       const CUSTOM_DIMS = { 18: [36, 48, 22], 20: [37, 55, 24], 22: [40, 60, 26], 24: [43, 66, 28], 26: [46, 71, 30], 28: [49, 75, 31], 30: [51, 79, 34], 32: [53, 82, 36] };
       const TOP_DIMS = { 18: [45, 38, 25], 20: [49, 41, 27.5], 22: [53, 44, 29], 24: [57, 47, 31] };
-      function customDims(c) {
-        if (c.shape === "top") return TOP_DIMS[c.size] || TOP_DIMS[20];
-        const d = CUSTOM_DIMS[c.size] || CUSTOM_DIMS[24];
-        return c.shape === "wide" ? [Math.round(d[0] * 1.22), Math.round(d[1] * 0.92), Math.round(d[2] * 1.12)] : d;
+      function customDims(c) { // 기본 모양 프리셋 × 금형 손질(폭·높이·두께) → 가상 치수
+        const d = c.shape === "top" ? TOP_DIMS[c.size] || TOP_DIMS[20] : CUSTOM_DIMS[c.size] || CUSTOM_DIMS[24];
+        const p = SHAPE_PRESET[c.shape] || SHAPE_PRESET.upright, K = MOLD_K;
+        return [Math.round(d[0] * p.w * (K.moldW[c.moldW] ?? 1)), Math.round(d[1] * p.h * (K.moldH[c.moldH] ?? 1)), Math.round(d[2] * p.d * (K.moldD[c.moldD] ?? 1))];
       }
       const customSizes = (shape) => (shape === "top" ? [18, 20, 22, 24] : [18, 20, 22, 24, 26, 28, 30, 32]);
       // 무늬 규격: pitch 간격 · w 너비 · h 돌출 · top/bot 위아래 여백 비율 · r 모서리
@@ -392,6 +422,7 @@
         { id: "wheel", name: "바퀴", sub: "더블 휠 4개를 끼워요", icon: "wheel" },
         { id: "handle", name: "핸들", sub: "트롤리와 손잡이를 달아요", icon: "handle" },
         { id: "lock", name: "잠금 · 마감", sub: "TSA 잠금과 명판으로 마무리", icon: "lock" },
+        { id: "feat", name: "편의 기능", sub: "고른 편의 기능을 달아요", icon: "feat" }, // 설계 모드에서 기능을 골랐을 때만 생겨요
       ];
       const Q = new URLSearchParams(location.search);
       const DEMO = Q.get("demo") === "1", LITE = Q.get("lite") === "1";
@@ -729,9 +760,11 @@
         return g;
       }
       // 속이 보이는 쉘: 열림면을 클리핑으로 잘라내고 안쪽에 안감을 넣어요
-      function shellHalf(g, W, H, Dh, R, col, openDir /* +1: 열림면이 +z */) {
+      function shellHalf(g, W, H, Dh, R, col, openDir /* +1: 열림면이 +z */, warp) {
         const plane = new THREE.Plane();
-        const m = mesh(rbox(W, H, Dh, R, 6), MAT.shell(col.hex, col.metal, plane), 0, 0, 0);
+        let geo = rbox(W, H, Dh, R, 6);
+        if (warp) { geo.deleteAttribute("uv"); geo.deleteAttribute("normal"); geo = BGU.mergeVertices(geo); warp(geo); geo.computeVertexNormals(); } // 볼록 금형: 꼭짓점을 합친 뒤 부풀리고 법선(빛 계산용 방향)을 다시 계산
+        const m = mesh(geo, MAT.shell(col.hex, col.metal, plane), 0, 0, 0);
         g.add(m);
         shellPlanes.push({ plane, n: new THREE.Vector3(0, 0, -openDir), p: new THREE.Vector3(0, 0, openDir * (Dh / 2 - 0.06)), obj: g });
         const lining = new THREE.Mesh(new THREE.BoxGeometry(W - 2.6, H - 2.6, Dh - 1.3), MAT.fabric());
@@ -798,10 +831,11 @@
         const dark = c.frameColor === "black" || c.frameColor === "gun" || (c.frameColor === "body" && (col.fam === "black" || col.fam === "gray"));
         const side = c.lock === "triple" && c.side === "none" ? "bar" : c.side;
         const initials = (c.initials || "").toUpperCase().slice(0, 3) || "SS";
-        if (top) return { shape: "top", W, Ht, D, hex: col.hex, finish: c.finish, pattern: c.pattern === "smooth" ? "smooth" : "block", corner: c.corner, cornerMat: frameMat, bandMat: frameMat, latchMat: frameMat, wheel: c.wheel, hubHex, tireHex: c.wheel === "sport" ? acc.hex : null, stages: Number(c.stages), trolleyLabel: null, grip: c.grip, gripMat, badge: c.badge, badgeFree: true, badgeFace: c.badgeFace, badgeU: c.badgeU, badgeV: c.badgeV, badgeSize: c.badgeSize, initials };
+        if (top) return { shape: "top", W, Ht, D, hex: col.hex, features: c.features.slice(), moldR: c.moldR, lidH: MOLD_K.lidH[c.lidH] ?? 0.3, finish: c.finish, pattern: c.pattern === "smooth" ? "smooth" : "block", corner: c.corner, cornerMat: frameMat, bandMat: frameMat, latchMat: frameMat, wheel: c.wheel, hubHex, tireHex: c.wheel === "sport" ? acc.hex : null, stages: Number(c.stages), trolleyLabel: null, grip: c.grip, gripMat, badge: c.badge, badgeFree: true, badgeFace: c.badgeFace, badgeU: c.badgeU, badgeV: c.badgeV, badgeSize: c.badgeSize, initials };
         return {
           shape: "upright", W, Ht, D, hex: col.hex, hex2: col2 ? col2.hex : null, finish: c.finish,
-          closure: c.closure, R: c.pattern === "fine" ? 4.6 : c.pattern === "deep" ? 3.2 : c.size >= 30 ? 2.6 : 3.0,
+          features: c.features.slice(), moldR: c.moldR, bulge: MOLD_K.bulge[c.bulge] ?? 0, split: MOLD_K.split[c.split] ?? 0.1,
+          closure: c.closure, R: (c.pattern === "fine" ? 4.6 : c.pattern === "deep" ? 3.2 : c.size >= 30 ? 2.6 : 3.0) * (MOLD_K.moldR[c.moldR] ?? 1),
           pattern: c.pattern, sides: ["fine", "round", "deep", "check"].includes(c.pattern) ? "ribs" : c.pattern === "wave" ? "wave" : c.pattern === "block" ? "bars" : "none",
           topBlocks: c.closure === "frame" && !["smooth", "diamond"].includes(c.pattern), cupPanel: false, groove: c.closure === "frame" && c.topHandle === "auto",
           frameMat, cornerMat: frameMat, latchMat: frameMat, zipLineMat: c.closure === "zip" ? frameMat : MAT.aluDark(), frameT: 2.4, frameD: 2.6,
@@ -850,6 +884,90 @@
       }
       // 배지 자유 배치: 면 + 면 위의 비율 좌표(u, v: -1~1) → 캐리어 좌표·방향·어느 쉘에 붙는지
       function badgeExtents(scale) { const { W, D, Hs } = dims, m = 2.6 * scale + 3.4; return { mx: Math.max(1, W / 2 - m), my: Math.max(1, Hs / 2 - m), mz: Math.max(1, D / 2 - m) }; }
+      // ── 볼록 금형: 앞·뒷면 가운데가 부풀어요. (x, y)는 쉘 중심 기준, 결과는 돌출량(cm)
+      const bulgeAt = (c, x, y) => { const b = typeof c.bulge === "number" ? c.bulge : MOLD_K.bulge[c.bulge] || 0; if (!(b > 0)) return 0; const W = c.W || dims.W; return Math.max(0, b * Math.cos((Math.PI * x) / (W + 2)) * Math.cos((Math.PI * y) / (dims.Hs + 2))); };
+      const splitOf = (c) => (typeof c.split === "number" ? c.split : MOLD_K.split[c.split] ?? 0.1);
+      function warpBulge(geo, dir, zFace, R, bulgeZ) { // dir +1: 바깥면이 +z 쪽 · zFace: 바깥면의 로컬 z · 모서리 둥근 구간(R)에서는 서서히 부풀려요
+        const p = geo.attributes.position, R0 = Math.max(R, 1);
+        for (let i = 0; i < p.count; i++) { const z = p.getZ(i), depth = dir * z - (zFace - R0); if (depth <= 0) continue; p.setZ(i, z + dir * Math.min(1, depth / R0) * bulgeZ(p.getX(i), p.getY(i))); }
+        p.needsUpdate = true; geo.computeBoundingSphere(); return geo;
+      }
+      function warpFull(geo, ox, oy, bulgeZ) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + bulgeZ(p.getX(i) + ox, p.getY(i) + oy)); p.needsUpdate = true; geo.computeBoundingSphere(); return geo; }
+      // ── 편의 기능 부품: 설계에서 고른 것만 '편의 기능' 공정에 추가돼요 (P: 모양별 치수·재질 꾸러미)
+      function addFeatureParts(cfg, P) {
+        const feats = Array.isArray(cfg.features) ? cfg.features : [];
+        if (!feats.length) return;
+        const { W, D, Hs, y0, yc, yt, zF, zB, zS, R, top } = P, lift = P.specH + 0.4; // lift: 리브 위에 얹히는 높이
+        const black = MAT.black(), dark = MAT.aluDark(), rubber = MAT.plastic(0x2a2d33);
+        const lcd = new THREE.MeshStandardMaterial({ color: 0x9fb8a4, emissive: 0x24402c, roughness: 0.35, metalness: 0.1 });
+        const seg = (a, b, r, mat) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), mat); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); m.position.copy(a).lerp(b, 0.5); return m; };
+        const has = (f) => feats.includes(f);
+        if (has("usb")) { // 트롤리 옆 모서리: 포트 2개 + 고무 덮개 (보조배터리는 안쪽 분리형)
+          const pos = top ? new THREE.Vector3(W * 0.32, P.yBc + P.Hb * 0.39, zB - lift - 0.2) : new THREE.Vector3(W / 2 - Math.max(5.0, R + 2.0), yt + 0.45, zB + R + 2.8);
+          addPart("f_usb", FEAT_LABEL.usb, "feat", "feat", pos, 4, top ? "body" : "back", (g) => {
+            if (top) { g.add(box(4.0, 2.4, 1.0, 0.35, black, 0, 0, 0, 2)); g.add(box(1.3, 0.45, 0.4, 0.08, dark, -0.8, 0.2, -0.45, 1)); g.add(box(0.9, 0.45, 0.4, 0.08, dark, 0.8, 0.2, -0.45, 1)); g.add(box(3.0, 0.5, 0.3, 0.1, rubber, 0, -0.75, -0.45, 1)); }
+            else { g.add(box(3.8, 1.0, 2.8, 0.35, black, 0, 0, 0, 2)); g.add(box(1.3, 0.3, 0.5, 0.08, dark, -0.8, 0.45, 0.4, 1)); g.add(box(0.9, 0.3, 0.5, 0.08, dark, 0.8, 0.45, 0.4, 1)); g.add(box(2.8, 0.3, 1.0, 0.1, rubber, 0, 0.5, -0.8, 1)); }
+          });
+        }
+        if (has("cup") && !top) { // 앞쉘 윗면: 접이식 컵 홀더 링
+          addPart("f_cup", FEAT_LABEL.cup, "feat", "feat", new THREE.Vector3(W / 2 - Math.max(6.4, R + 3.4), yt + 0.4, zF - 5.4), 5, "front", (g) => {
+            g.add(box(7.2, 0.8, 6.2, 0.6, black, 0, 0, 0, 2));
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.42, 10, 32), P.plastic); ring.rotation.x = Math.PI / 2; ring.position.y = 1.0; g.add(ring);
+            g.add(box(2.2, 0.7, 1.4, 0.2, dark, 0, 0.7, -2.9, 1));
+          });
+        }
+        if (has("front") && !top) { // 프론트 포켓: 앞면 위쪽에 ㄷ자 지퍼 문 (노트북 수납) — 볼록 금형이면 문도 같이 부풀려요
+          const dy = Hs * 0.17, pw = W * 0.7, ph = Hs * 0.42;
+          addPart("f_front", FEAT_LABEL.front, "feat", "feat", new THREE.Vector3(0, yc + dy, zF + lift), W * 0.25, "front", (g) => {
+            const plate = box(pw, ph, lift + 0.9, 1.6, P.shellMatF, 0, 0, -(lift + 0.9) / 2 + 0.15, 3);
+            const zm = MAT.zipper();
+            const trims = ribs([[pw - 2.2, 0.8, 0.9, 0, ph / 2 - 1.3, 0.35, 0.25], [0.8, ph - 2.6, 0.9, -(pw / 2 - 1.3), 0, 0.35, 0.25], [0.8, ph - 2.6, 0.9, pw / 2 - 1.3, 0, 0.35, 0.25]], zm);
+            const pull = ribs([[0.9, 2.2, 1.0, pw / 2 - 1.3, -ph / 2 + 2.6, 0.6, 0.25], [0.6, 2.6, 0.9, pw / 2 - 1.3, -ph / 2 + 0.4, 0.5, 0.2]], black);
+            const edge = ribs([[pw + 0.6, 0.5, 0.7, 0, ph / 2 + 0.3, 0.2, 0.15], [pw + 0.6, 0.5, 0.7, 0, -ph / 2 - 0.3, 0.2, 0.15], [0.5, ph + 0.6, 0.7, -pw / 2 - 0.3, 0, 0.2, 0.15], [0.5, ph + 0.6, 0.7, pw / 2 + 0.3, 0, 0.2, 0.15]], P.frameMat);
+            [plate, trims, pull, edge].forEach((m) => { if (m) { warpFull(m.geometry, 0, dy, P.bulgeZ); g.add(m); } });
+          });
+        }
+        if (has("brake")) { // 뒷면 아래: 바퀴 스토퍼 스위치
+          const pos = top ? new THREE.Vector3(W * 0.32, y0 + 2.0, zB - lift - 0.2) : new THREE.Vector3(W / 2 - 6.4, y0 + 5.6, zB - lift - 0.2);
+          addPart("f_brake", FEAT_LABEL.brake, "feat", "feat", pos, 4, top ? "body" : "back", (g) => {
+            g.add(box(3.2, top ? 2.6 : 4.6, 1.2, 0.5, black, 0, 0, 0, 2));
+            g.add(box(1.6, 1.5, 0.7, 0.3, MAT.red(), 0, top ? -0.3 : -1.0, -0.8, 1));
+            g.add(box(2.2, 0.35, 0.2, 0.05, dark, 0, top ? 0.8 : 1.5, -0.7, 1));
+          });
+        }
+        if (has("scale")) { // 손잡이 옆 작은 액정: 들어 올리면 무게가 보여요
+          const pos = top ? new THREE.Vector3(0, yt + 0.4, D / 2 - 2.6) : new THREE.Vector3(-(W * 0.17 + 3.6), yt + 0.4, zS - 4.5);
+          addPart("f_scale", FEAT_LABEL.scale, "feat", "feat", pos, 4, top ? "lid" : "back", (g) => {
+            g.add(box(4.8, 1.0, 2.6, 0.4, black, 0, 0, 0, 2));
+            g.add(box(2.6, 0.25, 1.3, 0.1, lcd, -0.5, 0.52, 0, 1));
+            g.add(cyl(0.38, 0.3, dark, 1.7, 0.55, 0, "y", 14));
+          });
+        }
+        if (has("tracker")) { // 윗면 작은 원형 홀더 (에어태그 자리)
+          const pos = top ? new THREE.Vector3(0, yt + 0.35, -(D / 2 - 2.8)) : new THREE.Vector3(-(W / 2 - Math.max(6.4, R + 3.4)), yt + 0.35, zF - 5.4);
+          addPart("f_tracker", FEAT_LABEL.tracker, "feat", "feat", pos, 3.5, top ? "lid" : "front", (g) => {
+            g.add(cyl(2.2, 0.7, black, 0, 0, 0, "y", 28));
+            g.add(cyl(1.55, 0.5, MAT.plastic(0xf2f2f2), 0, 0.3, 0, "y", 28));
+            g.add(cyl(0.5, 0.2, dark, 0, 0.62, 0, "y", 16));
+          });
+        }
+        if (has("tag")) { // 가죽 네임 택: 옆손잡이가 있으면 거기에, 없으면 윗손잡이에 걸어요
+          let pos, pts, attach, faceX = true;
+          if (top) { pos = new THREE.Vector3(W / 2 + P.specH + 1.3, P.yLc - 1.0, 0); pts = [new THREE.Vector3(0, yt + 0.8 - pos.y, 0), new THREE.Vector3(4.6 - pos.x, yt + 0.8 - pos.y, 0)]; attach = "lid"; }
+          else if (P.hasSide) { pos = new THREE.Vector3(W / 2 + P.specH + 1.3, yc - 11.5, zS + 0.8); pts = [new THREE.Vector3(0.5 - P.specH, 4.5, 0)]; attach = "back"; }
+          else { pos = new THREE.Vector3(W * 0.15 + 1.2, yt - 4.8, zF + lift + 0.3); pts = [new THREE.Vector3(0, yt + 0.8 - pos.y, 0), new THREE.Vector3(W * 0.15 - pos.x, yt + 0.8 - pos.y, zS - 1 - pos.z)]; attach = "front"; faceX = false; }
+          addPart("f_tag", FEAT_LABEL.tag, "feat", "feat", pos, 4, attach, (g) => {
+            g.add(faceX ? box(0.5, 5.4, 3.6, 0.5, MAT.leather(0x5a3a22), 0, 0, 0, 2) : box(3.6, 5.4, 0.5, 0.5, MAT.leather(0x5a3a22), 0, 0, 0, 2));
+            g.add(faceX ? box(0.2, 2.6, 2.4, 0.2, MAT.plastic(0xf1ead8), 0.3, -0.3, 0, 1) : box(2.4, 2.6, 0.2, 0.2, MAT.plastic(0xf1ead8), 0, -0.3, 0.3, 1));
+            let a = new THREE.Vector3(0, 2.6, 0); pts.forEach((b) => { g.add(seg(a, b, 0.17, black)); a = b; });
+          });
+        }
+        if (has("feet") && !top) { // 왼쪽 옆면 받침발 4개 (뒷쉘 2 · 앞쉘 2): 눕혀 둘 때 바닥에 안 긁혀요
+          const x = -(W / 2 + P.specH + 0.7), pad = (g, z) => [yc + Hs * 0.33, yc - Hs * 0.33].forEach((y) => g.add(box(1.4, 3.4, 2.4, 0.5, rubber, 0, y - g.position.y, z - g.position.z, 2)));
+          addPart("f_feet_b", FEAT_LABEL.feet + " (뒤)", "feat", "feat", new THREE.Vector3(x, yc, zB + 4.6), 4, "back", (g) => pad(g, zB + 4.6));
+          addPart("f_feet_f", FEAT_LABEL.feet + " (앞)", "feat", "feat", new THREE.Vector3(x, yc, zF - 4.6), 4, "front", (g) => pad(g, zF - 4.6));
+        }
+      }
       function badgePose(c) {
         const { W, D, yc, yt } = dims, scale = BADGE_SCALE[c.badgeSize] || 1, { mx, my, mz } = badgeExtents(scale), top = c.shape === "top";
         const spec = PATTERNS[c.pattern] || PATTERNS.round, lift = (spec.h || 0) + 0.45; // 리브 위에 얹히게
@@ -857,9 +975,9 @@
         const face = top ? "top" : BADGE_ROT[c.badgeFace] ? c.badgeFace : "front";
         let pos, attach = "back";
         if (face === "top") { pos = new THREE.Vector3(u * mx, yt + 0.3, -v * mz); attach = "lid"; }
-        else if (face === "front") { pos = new THREE.Vector3(u * mx, yc + v * my, D / 2 + lift); attach = "front"; }
-        else if (face === "back") pos = new THREE.Vector3(-u * mx, yc + v * my, -D / 2 - lift);
-        else { const z = (face === "left" ? u : -u) * mz; pos = new THREE.Vector3(face === "left" ? -W / 2 - lift : W / 2 + lift, yc + v * my, z); if (z > D * 0.1) attach = "front"; }
+        else if (face === "front") { pos = new THREE.Vector3(u * mx, yc + v * my, D / 2 + lift + bulgeAt(c, u * mx, v * my)); attach = "front"; }
+        else if (face === "back") pos = new THREE.Vector3(-u * mx, yc + v * my, -D / 2 - lift - bulgeAt(c, -u * mx, v * my));
+        else { const z = (face === "left" ? u : -u) * mz; pos = new THREE.Vector3(face === "left" ? -W / 2 - lift : W / 2 + lift, yc + v * my, z); if (z > D * splitOf(c)) attach = "front"; }
         return { pos, face, attach, scale };
       }
       function placeBadgeAt(worldPt) { // 캐리어에서 맞은 점이 어느 면에 가까운지 보고, 그 면 위의 비율 좌표로 저장해요
@@ -877,7 +995,7 @@
       function buildUpright(cfg) {
         const { W, D, Hs, y0, yc, yt, wr, zF, zB } = dims;
         const frame = cfg.closure === "frame";
-        const zS = D * 0.1, gap = frame ? 2.0 : 1.2;
+        const zS = D * (cfg.split ?? 0.1), gap = frame ? 2.0 : 1.2;
         const Df = D / 2 - zS - gap / 2, Db = D / 2 + zS - gap / 2;
         const zFc = zS + gap / 2 + Df / 2, zBc = zS - gap / 2 - Db / 2;
         const R = cfg.R;
@@ -940,18 +1058,20 @@
           return ribs(list, stripeMat);
         };
         const addIf = (g, m) => { if (m) g.add(m); };
+        const bulge = cfg.bulge || 0, bulgeZ = (x, y) => bulgeAt(cfg, x, y); // 볼록 금형: 쉘 중심 기준 (x, y)의 돌출량
+        const bulged = (m, dir, zFace) => { if (m && bulge) warpBulge(m.geometry, dir, zFace, R, bulgeZ); return m; }; // 리브·포인트 라인도 같이 부풀려요
 
         // ── 뒷쉘
         addPart("shell_b", "뒷쉘", "shell", "shell", new THREE.Vector3(0, yc, zBc), W * 0.36, "back", (g) => {
-          shellHalf(g, W, Hs, Db, R, colB, +1);
+          shellHalf(g, W, Hs, Db, R, colB, +1, bulge ? (geo) => warpBulge(geo, -1, Db / 2, R, bulgeZ) : null);
           const zb = -Db / 2;
           let list = facePattern(zb, -1, ribH, ribY).concat(sidePattern(-1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY), sidePattern(1, zb + R + 0.5, Db / 2 - 2.5, ribH, ribY));
           if (cfg.topBlocks) { // 윗면 블록
             const n = Math.max(2, Math.floor((W * 0.6) / 4.2));
             for (let i = 0; i < n; i++) { const x = -((n - 1) * 4.2) / 2 + i * 4.2; if (Math.abs(x) < W * 0.2) continue; list.push([2.4, 1.2, Db * 0.5, x, Hs / 2 + 0.6 - 0.75, zb + R + 1 + Db * 0.25, 0.4]); }
           }
-          addIf(g, ribs(list, ribMatB));
-          addIf(g, stripes(zb, -1, ribY));
+          addIf(g, bulged(ribs(list, ribMatB), -1, Db / 2));
+          addIf(g, bulged(stripes(zb, -1, ribY), -1, Db / 2));
           if (cfg.cupPanel) { // 벌컨 뒷면 위쪽 가운데: 접이식 컵홀더·걸이 패널 (둥근 사각, 공식몰 사진)
             g.add(box(9.6, 7.4, 1.6, 1.4, plastic, 0, Hs * 0.26, zb - 0.2, 3));
             g.add(box(7.4, 5.2, 0.6, 0.9, MAT.plastic(new THREE.Color(cfg.hex).multiplyScalar(0.8).getHex()), 0, Hs * 0.26, zb - 1.0, 2));
@@ -963,16 +1083,16 @@
         });
         // ── 앞쉘 (배지 · 손잡이 홈 · 안감)
         addPart("shell_f", "앞쉘", "shell", "shell", new THREE.Vector3(0, yc, zFc), W * 0.36, "front", (g) => {
-          shellHalf(g, W, Hs, Df, R, colF, -1);
+          shellHalf(g, W, Hs, Df, R, colF, -1, bulge ? (geo) => warpBulge(geo, +1, Df / 2, R, bulgeZ) : null);
           const zf = Df / 2;
           let list = facePattern(zf, +1, ribH, ribY).concat(sidePattern(-1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY), sidePattern(1, -Df / 2 + 2.5, zf - R - 0.5, ribH, ribY));
-          addIf(g, ribs(list, ribMatF));
-          addIf(g, stripes(zf, +1, ribY));
+          addIf(g, bulged(ribs(list, ribMatF), +1, Df / 2));
+          addIf(g, bulged(stripes(zf, +1, ribY), +1, Df / 2));
           const yb = Hs / 2 - Hs * spec.top * 0.5;
           if (!cfg.badgeFree) addBadge(g, cfg.badge, cfg.initials, -W * 0.2, yb, zf + 0.2); // 작은 사각 배지 (앞면 왼쪽 위, 공식 사진 기준) — 설계 모드는 아래 badge 부품
           if (cfg.groove) {
-            g.add(box(W * 0.28, 3.4, 1.0, 0.5, MAT.black(), 0, yb, zf + 0.1, 2)); // 손잡이 홈
-            g.add(box(W * 0.24, 1.4, 0.9, 0.5, MAT.aluDark(), 0, yb + 0.2, zf + 0.5, 2));
+            g.add(box(W * 0.28, 3.4, 1.0, 0.5, MAT.black(), 0, yb, zf + 0.1 + bulgeZ(0, yb), 2)); // 손잡이 홈
+            g.add(box(W * 0.24, 1.4, 0.9, 0.5, MAT.aluDark(), 0, yb + 0.2, zf + 0.5 + bulgeZ(0, yb), 2));
           }
           // 안감 디바이더 패널 + 지퍼 + 메시 포켓
           g.add(box(W - 4.4, Hs - 4.4, 0.5, 0.4, MAT.fabric2(), 0, 0, -Df / 2 + 2.4, 1));
@@ -1079,14 +1199,15 @@
         }
         // 명판: 앞면 오른쪽 세로 (모델별 높이는 cfg.plateY, 블랙 프레임이면 검정 명판)
         if (cfg.badgeFree && cfg.badge !== "none") { const bp = badgePose(cfg); addPart("badge", cfg.badge === "initial" ? "이니셜 배지" : "로고 배지", "lock", "badge", bp.pos, 4.5 * bp.scale, bp.attach, (g) => addBadge(g, cfg.badge, cfg.initials, 0, 0, 0, bp.face, bp.scale)); }
-        addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * cfg.plateY, zF + 0.3), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), plateMat()); m.castShadow = true; g.add(m); });
+        addPart("plate", "Stark sein 명판", "lock", "badge", new THREE.Vector3(W / 2 - 4.2, yc + Hs * cfg.plateY, zF + 0.3 + bulgeZ(W / 2 - 4.2, Hs * cfg.plateY)), 5, "front", (g) => { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, Hs * 0.24, 0.5), plateMat()); m.castShadow = true; g.add(m); });
+        addFeatureParts(cfg, { top: false, W, D, Hs, y0, yc, yt, zF, zB, zS, R, specH: spec.h, hasSide: cfg.side !== "none", plastic, frameMat, hex: cfg.hex, bulgeZ, shellMatF: ribMatF });
         hinge = { pivot: new THREE.Vector3(-W / 2, yc, zS), axis: "y", angle: -1.55, key: "front" };
         dims.total = yt + ext * 0.55;
       }
 
       function buildTopf(cfg) {
         const { W, D, Hs, y0, yc, yt, wr, zF, zB } = dims;
-        const gap = 1.0, Hl = Hs * 0.3, Hb = Hs - Hl - gap, R = 2.8;
+        const gap = 1.0, Hl = Hs * (cfg.lidH ?? 0.3), Hb = Hs - Hl - gap, R = 2.8 * (MOLD_K.moldR[cfg.moldR] ?? 1);
         const ySplit = y0 + Hb + gap / 2, yBc = y0 + Hb / 2, yLc = ySplit + gap / 2 + Hl / 2;
         const col = { hex: cfg.hex, metal: cfg.finish };
         const ribMat = MAT.shell(cfg.hex, cfg.finish, null);
@@ -1171,6 +1292,7 @@
         addPart("latch_l", "TSA 래치 (왼쪽)", "lock", "lock", new THREE.Vector3(-W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z", latchMat)));
         addPart("latch_r", "TSA 래치 (오른쪽)", "lock", "lock", new THREE.Vector3(W * 0.28, ySplit, zF + 0.3), 5, "lid", (g) => g.add(latch("z", latchMat)));
         if (cfg.badge !== "none") { const bp = cfg.badgeFree ? badgePose(cfg) : { pos: new THREE.Vector3(0, yt + 0.3, D * 0.3), scale: 1 }; addPart("badge", cfg.badge === "initial" ? "이니셜 배지" : "로고 배지", "lock", "badge", bp.pos, 4.5 * bp.scale, "lid", (g) => addBadge(g, cfg.badge, cfg.initials, 0, 0, 0, "top", bp.scale)); }
+        addFeatureParts(cfg, { top: true, W, D, Hs, y0, yc, yt, zF, zB, zS: 0, R, specH: smooth ? 0 : rh, hasSide: false, plastic: MAT.plastic(cfg.hex), frameMat: bandMat, hex: cfg.hex, bulgeZ: () => 0, Hb, Hl, ySplit, yBc, yLc });
         hinge = { pivot: new THREE.Vector3(0, ySplit, zB), axis: "x", angle: -1.3, key: "lid" };
         dims.total = yt + ext * 0.45;
       }
@@ -1227,7 +1349,7 @@
       function runTweens(now) {
         for (let i = tweens.length - 1; i >= 0; i--) {
           const tw = tweens[i], k = Math.min(1, (now - tw.t0) / tw.dur);
-          tw.step((tw.ease || easeOut)(k));
+          try { tw.step((tw.ease || easeOut)(k)); } catch (e) { console.warn("tween skipped", e); tweens.splice(i, 1); tw.done && tw.done(); continue; }
           if (k >= 1) { tweens.splice(i, 1); tw.done && tw.done(); }
         }
       }
@@ -1312,7 +1434,7 @@
         $("sizes").querySelectorAll(".opt").forEach((b) => (b.onclick = () => { if (state.size === Number(b.dataset.s)) return; state.size = Number(b.dataset.s); SFX.pick(); rebuild(true, true); renderPick(); }));
         const d = M.dims[state.size];
         $("pickInfo").textContent = `${M.use} · 실제 크기 약 ${d[0]}×${d[1]}×${d[2]}cm · 조립 부품: ${M.parts} (공식몰 2026-12 기준, 색은 화면용 근사치)`;
-        ["models", "colors", "sizes"].forEach((id) => { const on = $(id).querySelector(".on"); if (on) { const ro = o.getBoundingClientRect(), rb = on.getBoundingClientRect(); o.scrollLeft += rb.left + rb.width / 2 - (ro.left + ro.width / 2); } }); // 가로만 가운데로 (세로 스크롤은 건드리지 않기)
+        ["models", "colors", "sizes"].forEach((id) => { const o = $(id), on = o.querySelector(".on"); if (on) { const ro = o.getBoundingClientRect(), rb = on.getBoundingClientRect(); o.scrollLeft += rb.left + rb.width / 2 - (ro.left + ro.width / 2); } }); // 가로만 가운데로 (세로 스크롤은 건드리지 않기)
       }
       function rebuild(animate, refit) {
         resetOpen();
@@ -1334,7 +1456,7 @@
       }
 
       /* ───────────── 나만의 캐리어 설계 UI ───────────── */
-      const DTABS = [["body", "바디"], ["frame", "프레임"], ["wheel", "바퀴"], ["handle", "핸들"], ["finish", "마감"]];
+      const DTABS = [["body", "바디"], ["mold", "금형"], ["frame", "프레임"], ["wheel", "바퀴"], ["handle", "핸들"], ["finish", "마감"], ["feat", "기능"]];
       let dtab = "body";
       const C = () => state.custom;
       function fixCustom() { // 조합 규칙: 탑오픈은 띠·무늬 2종·옆손잡이 없음, 지퍼는 다이얼 잠금, 3중 잠금은 옆손잡이 필요
@@ -1347,6 +1469,10 @@
         if (c.shape === "top") { if (c.badgeFace !== "top") { c.badgeFace = "top"; c.badgeU = 0; c.badgeV = -0.6; } }
         else if (!BADGE_ROT[c.badgeFace] || c.badgeFace === "top") { c.badgeFace = "front"; c.badgeU = -0.4; c.badgeV = 0.72; }
         if (!BADGE_SCALE[c.badgeSize]) c.badgeSize = "m";
+        if (!SHAPE_PRESET[c.shape]) c.shape = "upright";
+        for (const k in MOLD_DEF) if (MOLD_K[k][c[k]] == null) c[k] = MOLD_DEF[k];
+        if (c.moldR === "capsule") c.corner = "none"; // 아주 둥근 금형엔 코너 가드가 맞지 않아요
+        c.features = (Array.isArray(c.features) ? c.features : []).filter((f, i, a) => a.indexOf(f) === i && FEAT_LABEL[f] && (c.shape !== "top" || FEAT_TOP.includes(f)));
         c.badgeU = Math.max(-1, Math.min(1, Number(c.badgeU) || 0)); c.badgeV = Math.max(-1, Math.min(1, Number(c.badgeV) || 0));
         if (isSideFace(c) && Math.abs(c.badgeU) < 0.5) c.badgeU = c.badgeU < 0 ? -0.5 : 0.5; // 옆면 가운데 세로줄은 프레임 띠·옆손잡이 자리
         if (c.shape === "top" && Math.abs(c.badgeU) < 0.45 && Math.abs(c.badgeV) < 0.4) c.badgeV = -0.45; // 뚜껑 가운데는 손잡이 자리
@@ -1355,8 +1481,16 @@
         if (c.badge === "none") return "";
         return (top ? "" : optRow("배지 면", "badgeFace", OPT.badgeFace, c.badgeFace)) + (isSideFace(c) ? optRow("배지 자리", "badgePosSide", BADGE_POS_OPTS_SIDE, badgePosKey(c)) : optRow("배지 자리", "badgePos", BADGE_POS_OPTS, badgePosKey(c))) + optRow("배지 크기", "badgeSize", OPT.badgeSize, c.badgeSize) + `<div class="hint" style="padding: 0 16px 10px">캐리어 위의 배지를 손가락으로 끌어 원하는 자리에 놓을 수도 있어요</div>`;
       }
+      function moldRows(c, top) {
+        const d = customDims(c);
+        return `<div class="hint" style="padding: 6px 16px 10px">금형(몸통을 찍어내는 틀)을 직접 다듬어요 · 기본 모양을 고른 뒤 비율과 모서리를 바꾸면 가상 치수가 바로 바뀌어요</div>` + optRow("기본 모양", "shape", OPT.shape, c.shape) + optRow("폭 (가로)", "moldW", OPT.moldW, c.moldW) + optRow("높이", "moldH", OPT.moldH, c.moldH) + optRow("두께 (앞뒤)", "moldD", OPT.moldD, c.moldD) + optRow("모서리 둥글기", "moldR", OPT.moldR, c.moldR) + (top ? optRow("뚜껑 깊이", "lidH", OPT.lidH, c.lidH) : optRow("앞면 볼륨 (가운데가 볼록)", "bulge", OPT.bulge, c.bulge) + optRow("앞쉘 : 뒷쉘 나눔", "split", OPT.split, c.split)) + `<div class="evidence">이 금형의 가상 치수 약 ${d[0]}×${d[1]}×${d[2]}cm${moldDesc(c) ? " · 기본 모양에서 직접 손질한 금형이에요" : " · 기본 모양 그대로예요"}</div>`;
+      }
+      function featRows(c, top) {
+        const items = OPT.feature.filter((o) => !top || FEAT_TOP.includes(o[0]));
+        return `<div class="hint" style="padding: 6px 16px 10px">실제로 만들 수 있는 편의 기능만 모았어요 · 여러 개 골라도 돼요 · 고른 기능은 조립 마지막 '편의 기능' 공정에서 직접 달아요</div><div class="rowlbl">편의 기능 (${c.features.length}개 선택)</div><div class="opts multi" data-k="feature">${items.map(([v, nm, ds]) => `<button class="opt ${c.features.includes(v) ? "on" : ""}" data-v="${v}"><span class="nm">${nm}</span>${ds ? `<span class="ds">${ds}</span>` : ""}</button>`).join("")}</div>` + (top ? `<div class="hint" style="padding: 0 16px 10px">탑오픈형에는 컵 홀더·프론트 포켓·옆면 받침발을 달 수 없어요</div>` : "");
+      }
       function customSummary(c) {
-        return `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)} · ${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)}${badgeDesc(c)}`;
+        return `${optName("shape", c.shape)}${moldDesc(c)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)} · ${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)}${badgeDesc(c)}${featDesc(c)}`;
       }
       function optRow(label, key, items, cur, swatch) {
         return (label ? `<div class="rowlbl">${label}</div>` : "") + `<div class="opts" data-k="${key}">${items.map(([v, nm, ds]) => `<button class="opt ${String(v) === String(cur) ? "on" : ""}" data-v="${v}">${swatch ? `<span class="sw" style="background:${swatch(v)}"></span>` : ""}<span class="nm">${nm}</span>${ds ? `<span class="ds">${ds}</span>` : ""}</button>`).join("")}</div>`;
@@ -1364,10 +1498,12 @@
       function pickCustom(key, v) {
         const c = C(), val = v === "__none" ? null : ["size", "stages"].includes(key) ? Number(v) : v;
         if (key === "badgePos" || key === "badgePosSide") { const p = badgePosTable(c)[val]; if (!p) return; c.badgeU = p[0]; c.badgeV = p[1]; fixCustom(); SFX.pick(); rebuild(false); renderDesign(); return; }
+        if (key === "feature") { c.features = c.features.includes(val) ? c.features.filter((f) => f !== val) : c.features.concat(val); fixCustom(); SFX.pick(); rebuild(false); renderDesign(); return; }
         if (c[key] === val) return;
         c[key] = val;
+        if (key === "shape") Object.assign(c, (SHAPE_PRESET[val] || SHAPE_PRESET.upright).mold); // 기본 모양을 고르면 금형 손질 값은 그 모양의 기본값으로
         if (key === "color") c.finish = colorOf(val).metal ? "metal" : c.finish === "metal" ? "gloss" : c.finish; // 메탈 색은 메탈릭 마감이 기본
-        fixCustom(); SFX.pick(); rebuild(true, key === "shape" || key === "size"); renderDesign();
+        fixCustom(); SFX.pick(); rebuild(true, ["shape", "size", "moldW", "moldH", "moldD"].includes(key)); renderDesign();
       }
       function renderDesign() {
         const c = C(), top = c.shape === "top";
@@ -1376,11 +1512,14 @@
         $("dsTag").textContent = customSummary(c);
         $("dsTabs").innerHTML = DTABS.map(([k, nm], i) => `<button class="tab ${k === dtab ? "on" : ""}" data-t="${k}"><b>${i + 1}</b>${nm}</button>`).join("");
         $("dsTabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => { dtab = b.dataset.t; SFX.tap(); renderDesign(); $("dsRows").scrollTop = 0; }));
+        { const tb = $("dsTabs"), on = tb.querySelector(".tab.on"); if (on) { const ro = tb.getBoundingClientRect(), rb = on.getBoundingClientRect(); tb.scrollLeft += rb.left + rb.width / 2 - (ro.left + ro.width / 2); } } // 탭이 7개라 고른 탭을 가운데로
         const sw = (name) => hexCss(colorOf(name).hex), names = Object.keys(PALETTE), real = names.filter((k) => PALETTE[k].real), fancy = names.filter((k) => !PALETTE[k].real);
         const colorRows = (key, cur) => optRow("실제 출시 색", key, real.map((k) => [k, k]), cur, sw) + optRow("상상 색 (실제 제품에는 없는 색)", key, fancy.map((k) => [k, k]), cur, sw);
         let h = "";
         if (dtab === "body") h = optRow("형태", "shape", OPT.shape, c.shape) + optRow("사이즈", "size", customSizes(c.shape).map((z) => [z, `${z}인치`, SIZE_DESC[z] || ""]), c.size) + optRow("무늬", "pattern", top ? OPT.pattern.filter((o) => ["block", "smooth"].includes(o[0])) : OPT.pattern, c.pattern) + optRow("마감", "finish", OPT.finish, c.finish) + `<div class="rowlbl">바디 색</div>` + colorRows("color", c.color) + (top ? "" : `<div class="rowlbl">앞쉘 색 (투톤)</div>` + optRow("", "color2", [["__none", "같은 색"]], c.color2 == null ? "__none" : "") + colorRows("color2", c.color2));
-        else if (dtab === "frame") h = (top ? "" : optRow("잠금 방식", "closure", OPT.closure, c.closure)) + optRow(top ? "알루미늄 띠·코너 색" : "프레임·코너 색", "frameColor", OPT.frameColor, c.frameColor) + optRow("코너 가드", "corner", OPT.corner, c.corner);
+        else if (dtab === "mold") h = moldRows(c, top);
+        else if (dtab === "feat") h = featRows(c, top);
+        else if (dtab === "frame") h = (top ? "" : optRow("잠금 방식", "closure", OPT.closure, c.closure)) + optRow(top ? "알루미늄 띠·코너 색" : "프레임·코너 색", "frameColor", OPT.frameColor, c.frameColor) + (c.moldR === "capsule" ? `<div class="rowlbl">코너 가드</div><div class="hint" style="padding: 0 16px 10px">아주 둥근 금형(캡슐형)에는 코너 가드를 달 수 없어요 · 금형 탭에서 모서리를 바꾸면 다시 고를 수 있어요</div>` : optRow("코너 가드", "corner", OPT.corner, c.corner));
         else if (dtab === "wheel") h = optRow("바퀴", "wheel", OPT.wheel, c.wheel) + optRow("허브캡 색", "hub", OPT.hub, c.hub) + (c.wheel === "sport" ? optRow("타이어 색 (포인트 색)", "accent", names.map((k) => [k, k]), c.accent, sw) : "");
         else if (dtab === "handle") h = optRow("트롤리", "stages", OPT.stages, c.stages) + optRow("그립 모양", "grip", OPT.grip, c.grip) + optRow("그립 색", "gripColor", OPT.gripColor, c.gripColor) + (top ? "" : optRow("윗손잡이", "topHandle", OPT.topHandle, c.topHandle) + optRow("옆손잡이", "side", OPT.side, c.side));
         else h = optRow("잠금", "lock", OPT.lock.filter((o) => (top ? o[0] === "tsa2" : c.closure === "zip" ? o[0] === "dial" : o[0] !== "dial")), c.lock) + optRow("배지", "badge", OPT.badge, c.badge) + (c.badge === "initial" ? `<div class="rowlbl">이니셜 (영문·숫자 최대 3자)</div><div class="txtrow"><input class="txt" id="dsInitials" maxlength="3" placeholder="예: SS" value="${c.initials}" /></div>` : "") + badgeRows(c, top) + (top ? "" : optRow("포인트 라인", "stripe", OPT.stripe, c.stripe) + (c.stripe !== "none" ? optRow("포인트 색", "accent", names.map((k) => [k, k]), c.accent, sw) : "")) + `<div class="rowlbl">캐리어 이름 (완성 카드에 적혀요 · 최대 12자)</div><div class="txtrow"><input class="txt" id="dsNameIn" maxlength="12" placeholder="예: 블루 라군" value="${c.name}" /></div>`;
@@ -1396,7 +1535,9 @@
       }
       function randomizeCustom() {
         const pick = (arr) => arr[Math.floor(Math.random() * arr.length)], c = C(), names = Object.keys(PALETTE);
-        c.shape = pick(["upright", "upright", "wide", "top"]); c.size = pick(customSizes(c.shape));
+        c.shape = pick(["upright", "upright", "slim", "wide", "cube", "capsule", "top"]); Object.assign(c, SHAPE_PRESET[c.shape].mold); c.size = pick(customSizes(c.shape));
+        c.moldW = pick(["std", "std", "slim", "wide"]); c.moldD = pick(["std", "std", "thin", "thick"]); if (c.shape !== "top") { c.bulge = pick([c.bulge, "none", "soft", "deep"]); c.split = pick(["std", "std", "even", "deep"]); }
+        c.features = OPT.feature.map((o) => o[0]).filter(() => Math.random() < 0.3);
         c.pattern = pick(OPT.pattern)[0]; c.color = pick(names); c.color2 = Math.random() < 0.3 ? pick(names) : null;
         c.finish = colorOf(c.color).metal ? "metal" : pick(["gloss", "gloss", "matte", "pearl"]);
         c.closure = pick(["frame", "zip"]); c.frameColor = pick(OPT.frameColor)[0]; c.corner = pick(OPT.corner)[0];
@@ -1417,17 +1558,19 @@
         lock: `<svg viewBox="0 0 36 36"><rect x="9" y="16" width="18" height="13" rx="3"/><path d="M13 16v-4a5 5 0 0 1 10 0v4"/><circle cx="18" cy="23" r="2"/></svg>`,
         band: `<svg viewBox="0 0 36 36"><rect x="7" y="7" width="22" height="22" rx="5"/><path d="M7 18h22"/><path d="M15 15v6M21 15v6"/></svg>`,
         badge: `<svg viewBox="0 0 36 36"><rect x="9" y="9" width="18" height="18" rx="4"/><path d="M14 20c3-6 5-6 8 0"/></svg>`,
+        feat: `<svg viewBox="0 0 36 36"><path d="M20 5l-9 14h7l-2 12 9-14h-7z"/></svg>`,
       };
       const stageParts = (i) => parts.filter((p) => p.stage === STAGES[i].id);
+      const usedStages = () => STAGES.map((s, i) => i).filter((i) => stageParts(i).length); // 부품이 없는 공정(편의 기능을 안 골랐을 때 등)은 건너뛰어요
       function renderChips() {
         const cur = stageParts(asm.stage);
         $("chips").innerHTML = cur.map((p) => `<button class="chip ${p.done ? "done" : ""}" data-id="${p.id}">${ICONS[p.icon] || ICONS.badge}<span>${p.label}</span></button>`).join("");
         $("chips").querySelectorAll(".chip").forEach((c) => c.addEventListener("pointerdown", (e) => { const p = parts.find((x) => x.id === c.dataset.id); if (!p || p.done || asm.dragging) return; e.preventDefault(); startDrag(p, e, c); }));
         const doneAll = parts.filter((p) => p.done).length;
         $("progBar").style.width = `${(doneAll / parts.length) * 100}%`;
-        $("trayStg").innerHTML = STAGES.map((s, i) => `<i class="${i < asm.stage ? "done" : i === asm.stage ? "cur" : ""}"></i>`).join("");
+        $("trayStg").innerHTML = usedStages().map((i) => `<i class="${i < asm.stage ? "done" : i === asm.stage ? "cur" : ""}"></i>`).join("");
       }
-      const STAGE_CAM = [[0.5, 1.12, 1], [0.72, 1.08, 0.95], [0.6, 1.4, 0.95], [0.4, 0.82, 1.05], [1.05, 1.15, 0.85]];
+      const STAGE_CAM = [[0.5, 1.12, 1], [0.72, 1.08, 0.95], [0.6, 1.4, 0.95], [0.4, 0.82, 1.05], [1.05, 1.15, 0.85], [0.9, 1.0, 0.95]];
       const curShape = () => (state.mode === "custom" ? (state.custom.shape === "top" ? "top" : "upright") : MODELS[state.model].type);
       function stageCam(i) {
         let [th, ph, k] = STAGE_CAM[i];
@@ -1454,11 +1597,13 @@
         if (DEMO) setTimeout(demoAssemble, 2600);
       }
       function beginStage(i) {
+        while (i < STAGES.length && !stageParts(i).length) i++; // 부품 없는 공정은 건너뛰기
+        if (i >= STAGES.length) { setTimeout(finish, 300); return; }
         asm.stage = i;
-        const S = STAGES[i];
-        banner(`공정 ${i + 1} / ${STAGES.length}`, S.name, S.sub);
-        $("progText").textContent = `공정 ${i + 1} / ${STAGES.length}`;
-        $("trayStage").textContent = `공정 ${i + 1} · ${S.name}`;
+        const S = STAGES[i], u = usedStages(), no = u.indexOf(i) + 1;
+        banner(`공정 ${no} / ${u.length}`, S.name, S.sub);
+        $("progText").textContent = `공정 ${no} / ${u.length}`;
+        $("trayStage").textContent = `공정 ${no} · ${S.name}`;
         if (blueprint) blueprint.visible = i === 0;
         renderChips();
         stageCam(i);
@@ -1528,12 +1673,13 @@
       }
       function afterSnap() {
         if (!stageParts(asm.stage).every((q) => q.done)) return;
-        if (asm.stage >= STAGES.length - 1) { setTimeout(finish, 500); return; }
-        toast(`공정 ${asm.stage + 1} 완료!`, "ok");
-        setTimeout(() => beginStage(asm.stage + 1), 700);
+        const u = usedStages(), k = u.indexOf(asm.stage);
+        if (k >= u.length - 1) { setTimeout(finish, 500); return; }
+        toast(`공정 ${k + 1} 완료!`, "ok");
+        setTimeout(() => beginStage(u[k + 1]), 700);
       }
       async function demoAssemble() {
-        for (let i = 0; i < STAGES.length; i++) {
+        for (const i of usedStages()) {
           if (i > 0) { beginStage(i); await new Promise((r) => setTimeout(r, 900)); }
           for (const p of stageParts(i)) {
             p.obj.visible = true;
@@ -1563,13 +1709,15 @@
         opened = !opened;
         $("openBtn").textContent = opened ? "닫기" : "열어보기";
         $("openBtn").classList.toggle("on", opened);
-        await addTween({ dur: 950, ease: easeInOut, step: (k) => { pivotG.rotation[hinge.axis] = from + (to - from) * k; } });
+        const pg = pivotG, ax = hinge.axis;
+        await addTween({ dur: 950, ease: easeInOut, step: (k) => { if (pg.parent) pg.rotation[ax] = from + (to - from) * k; } }); // 도중에 다시 만들기를 누르면(pivotG 제거) 그냥 멈춰요
+        if (pg !== pivotG) return; // 그사이 캐리어가 새로 만들어졌으면 여기서 끝
         if (!opened) { pivotG.rotation.set(0, 0, 0); hingeParts().forEach((p) => { group.attach(p.obj); p.obj.position.copy(p.home); p.obj.rotation.set(0, 0, 0); }); }
         toggleOpen.busy = false;
       }
       function resetOpen() {
         if (pivotG) { group.remove(pivotG); pivotG = null; }
-        opened = false;
+        opened = false; toggleOpen.busy = false;
         resetExplode();
         $("openBtn").textContent = "열어보기"; $("openBtn").classList.remove("on");
       }
@@ -1660,9 +1808,10 @@
           g.fillStyle = "#f1cf8f"; fitText(g, c.name ? `"${c.name}"` : "나만의 캐리어", 540, y, 940, "400 {px}px 'Black Han Sans', sans-serif", 54);
           g.fillStyle = "#d9a85c"; g.font = "italic 600 30px 'Cormorant Garamond', serif"; g.fillText("CUSTOM BUILD · 상상 디자인", 540, y + 40);
           y += 96;
-          g.fillStyle = "#eef0f1"; fitText(g, `${optName("shape", c.shape)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)}${badgeDesc(c)}`, 540, y, 940, "700 {px}px 'IBM Plex Sans KR', sans-serif", 30);
+          g.fillStyle = "#eef0f1"; fitText(g, `${optName("shape", c.shape)}${moldDesc(c)} ${c.size}인치 · ${c.color}${c.color2 ? " / " + c.color2 : ""} · ${optName("pattern", c.pattern)} · ${optName("finish", c.finish)}${badgeDesc(c)}`, 540, y, 940, "700 {px}px 'IBM Plex Sans KR', sans-serif", 30);
           y += 42;
           g.fillStyle = "#9aa0a6"; fitText(g, `${c.shape === "top" ? "알루미늄 띠" : optName("closure", c.closure)} (${optName("frameColor", c.frameColor)}) · ${optName("wheel", c.wheel)} · ${c.stages}단 ${optName("grip", c.grip)} · ${optName("lock", c.lock)} · 실제 판매 제품이 아닌 상상 디자인`, 540, y, 940, "500 {px}px 'IBM Plex Sans KR', sans-serif", 24);
+          if (c.features.length) { y += 38; g.fillStyle = "#c9b48a"; fitText(g, `편의 기능 · ${c.features.map((f) => FEAT_LABEL[f]).join(" · ")}`, 540, y, 940, "500 {px}px 'IBM Plex Sans KR', sans-serif", 24); }
           y += 50;
         } else {
           const M = MODELS[state.model], d = M.dims[state.size];
@@ -1672,7 +1821,7 @@
           g.fillStyle = "#eef0f1"; g.font = "700 30px 'IBM Plex Sans KR', sans-serif"; g.fillText(`${state.color} · ${state.size}인치 · 약 ${d[0]}×${d[1]}×${d[2]}cm`, 540, y);
           y += 50;
         }
-        g.fillStyle = "#9aa0a6"; g.font = "500 25px 'IBM Plex Sans KR', sans-serif"; g.fillText(`5공정 · 부품 ${parts.length}개 조립 · ${fmtTime(res.ms)} · 실수 ${res.mistakes}회`, 540, y);
+        g.fillStyle = "#9aa0a6"; g.font = "500 25px 'IBM Plex Sans KR', sans-serif"; g.fillText(`${usedStages().length}공정 · 부품 ${parts.length}개 조립 · ${fmtTime(res.ms)} · 실수 ${res.mistakes}회`, 540, y);
         y += 58;
         g.fillStyle = "rgba(217,168,92,.14)"; roundRect(g, 190, y - 36, 700, 62, 16); g.fill();
         g.fillStyle = "#f1cf8f"; g.font = "700 27px 'IBM Plex Sans KR', sans-serif"; g.fillText(`조립 등급 · ${res.grade}`, 540, y + 6);
@@ -1727,7 +1876,15 @@
       $("dsAssembleBtn").onclick = () => { SFX.tap(); startAssembly(); };
       $("randomBtn").onclick = () => { SFX.tap(); randomize(); };
       $("toAssembleBtn").onclick = () => { SFX.tap(); startAssembly(); };
-      $("sndBtn").onclick = () => { soundOn = !soundOn; $("sndBtn").textContent = soundOn ? "🔊" : "🔇"; if (soundOn) { ac(); SFX.tap(); } };
+      $("sndBtn").onclick = () => { soundOn = !soundOn; $("sndBtn").textContent = soundOn ? "🔊" : "🔇"; if (soundOn) { ac(); SFX.tap(); } bgmSync(); };
+      // ── 배경음악 '스탁사인 간다' (audio/starksein_ganda.mp3): 브라우저 규칙상 손으로 한 번 누른 뒤부터 잔잔하게 반복 재생돼요. 🎵 버튼은 음악만, 🔊 버튼은 소리 전체를 끄고 켜요
+      const bgm = $("bgm"); let bgmOn = true, bgmStarted = false;
+      bgm.volume = 0.32;
+      function bgmSync() { const on = soundOn && bgmOn; $("bgmBtn").classList.toggle("off", !on); if (!bgmStarted) return; if (on && !document.hidden) bgm.play().catch(() => {}); else bgm.pause(); }
+      function startBgm() { if (bgmStarted) return; bgmStarted = true; bgmSync(); }
+      ["pointerup", "touchend", "keydown"].forEach((ev) => addEventListener(ev, startBgm, { once: true, passive: true }));
+      document.addEventListener("visibilitychange", bgmSync);
+      $("bgmBtn").onclick = () => { bgmOn = !bgmOn; bgmStarted = true; bgmSync(); SFX.tap(); };
       function resize() {
         const w = innerWidth, h = innerHeight;
         renderer.setSize(w, h, false);
